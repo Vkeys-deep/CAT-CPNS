@@ -44,23 +44,75 @@ const SUBTEST_LABELS: Record<Category, string> = {
   SKB: 'Seleksi Kompetensi Bidang',
 };
 
-export default function App() {
-  const [cfg, setCfg] = useState<CatConfig>(() => ({
-    ...DEFAULT_CONFIG,
-    ...(readStorage<Partial<CatConfig>>('cfg') || {}),
-  }));
+const VALID_MODES: ExamMode[] = ['SKD', 'TWK', 'TIU', 'TKP', 'SKB'];
 
-  const [bank, setBank] = useState<Question[]>(() => {
-    const saved = readStorage<Question[]>('bank');
-    return saved && saved.length > 0 ? saved : parseQuestions(DEMO_TEXT, 'Contoh');
-  });
+function loadSafeConfig(): CatConfig {
+  const raw = readStorage<Partial<CatConfig>>('cfg');
+  if (!raw || typeof raw !== 'object') return DEFAULT_CONFIG;
+  const mode: ExamMode = VALID_MODES.includes(raw.mode as ExamMode)
+    ? (raw.mode as ExamMode)
+    : DEFAULT_CONFIG.mode;
+  const order: CatConfig['order'] =
+    raw.order === 'cat' || raw.order === 'random' || raw.order === 'bank'
+      ? raw.order
+      : DEFAULT_CONFIG.order;
+  const validate: CatConfig['validate'] =
+    raw.validate === 'live' || raw.validate === 'end'
+      ? raw.validate
+      : DEFAULT_CONFIG.validate;
 
-  const [history, setHistory] = useState<HistoryRecord[]>(
-    () => readStorage<HistoryRecord[]>('hist') || [],
+  return {
+    mode,
+    order,
+    validate,
+    durs: { ...DEFAULT_CONFIG.durs, ...(raw.durs && typeof raw.durs === 'object' ? raw.durs : {}) },
+    n: { ...DEFAULT_CONFIG.n, ...(raw.n && typeof raw.n === 'object' ? raw.n : {}) },
+    pg: { ...DEFAULT_CONFIG.pg, ...(raw.pg && typeof raw.pg === 'object' ? raw.pg : {}) },
+    target: typeof raw.target === 'number' && !Number.isNaN(raw.target) ? raw.target : DEFAULT_CONFIG.target,
+    api: typeof raw.api === 'string' ? raw.api : DEFAULT_CONFIG.api,
+    key: typeof raw.key === 'string' ? raw.key : DEFAULT_CONFIG.key,
+    docs: Array.isArray(raw.docs)
+      ? raw.docs.filter((d): d is { label: string; url: string } => Boolean(d && typeof d === 'object' && typeof d.url === 'string')).map((d) => ({ label: typeof d.label === 'string' ? d.label : 'Doc', url: d.url }))
+      : [],
+    paste: typeof raw.paste === 'string' ? raw.paste : DEFAULT_CONFIG.paste,
+  };
+}
+
+function loadSafeBank(): Question[] {
+  const saved = readStorage<unknown>('bank');
+  if (Array.isArray(saved) && saved.length > 0) {
+    const valid = saved.filter(
+      (q): q is Question =>
+        Boolean(q && typeof q === 'object' && 'soal' in q && 'cat' in q && 'opt' in q && q.opt && typeof q.opt === 'object'),
+    );
+    if (valid.length > 0) {
+      return valid.map((q) => ({
+        ...q,
+        note: q.note && typeof q.note === 'object' ? q.note : {},
+        src: typeof q.src === 'string' ? q.src : 'Tersimpan',
+      }));
+    }
+  }
+  return parseQuestions(DEMO_TEXT, 'Contoh');
+}
+
+function loadSafeHistory(): HistoryRecord[] {
+  const saved = readStorage<unknown>('hist');
+  if (!Array.isArray(saved)) return [];
+  return saved.filter(
+    (r): r is HistoryRecord => Boolean(r && typeof r === 'object' && 'skor' in r && 'maks' in r),
   );
+}
 
-  const [theme, setTheme] = useState<ThemePreference>(
-    () => readStorage<ThemePreference>('theme') || 'light',
+export default function App() {
+  const [cfg, setCfg] = useState<CatConfig>(loadSafeConfig);
+
+  const [bank, setBank] = useState<Question[]>(loadSafeBank);
+
+  const [history, setHistory] = useState<HistoryRecord[]>(loadSafeHistory);
+
+  const [theme, setTheme] = useState<ThemePreference>(() =>
+    readStorage<ThemePreference>('theme') === 'dark' ? 'dark' : 'light',
   );
 
   const [view, setView] = useState<AppView>('home');
@@ -938,7 +990,7 @@ export default function App() {
       {/* History Table */}
       <HistorySection
         history={history}
-        hasCloudApi={Boolean((cfg.api || DEFAULT_API).trim() && cfg.key.trim())}
+        hasCloudApi={Boolean((cfg.api || DEFAULT_API).trim() && (cfg.key || '').trim())}
         isLoadingCloud={isLoadingCloud}
         cloudMsg={cloudMsg}
         onFetchCloudHistory={handleFetchCloudHistory}
