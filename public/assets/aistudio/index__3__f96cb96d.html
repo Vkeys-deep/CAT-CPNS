@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi CAT CPNS 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#1b2240;--mu:#6b7390;--ln:#e3e7f2;--pr:#4455d6;--pr2:#7a4fc9;--ok:#1f9d55;--no:#d64545;--wa:#f2b705;--rg:#ef8a17;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c30;--tx:#e8ebf8;--mu:#98a0c0;--ln:#2a3050;--pr:#7b8cff;--pr2:#a37bff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif}
+.hd{background:linear-gradient(110deg,#2c3a9c,var(--pr2));color:#fff;padding:14px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hd h1{font-size:18px;margin:0;font-weight:800}.hd small{opacity:.8}.sp{flex:1}
+.wrap{max-width:1100px;margin:22px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 14px;font-size:16px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:12.5px;color:var(--mu);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12.5px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.row>div label{margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1;min-width:70px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:9px 14px}
+button.on{background:var(--pr);border-color:var(--pr);color:#fff}button.pri{background:var(--pr);color:#fff;border-color:var(--pr)}
+button.big{padding:13px 26px;font-size:16px}button.gh{background:transparent}button:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.doc{display:flex;gap:6px;margin-bottom:6px}.doc input:first-child{max-width:130px}
+.msg{font-size:13px;color:var(--mu);margin-top:8px}.msg.e{color:var(--no)}
+.ex{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}@media(max-width:800px){.ex{grid-template-columns:1fr}}
+.pg{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}.bar{flex:1;height:9px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.tm{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.16);padding:4px 16px;border-radius:10px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:sticky;top:10px;max-height:70vh;overflow:auto}
+.nav button{padding:7px 0;background:#fde4e4;border-color:#f6c4c4;color:#a33}.nav .a{background:#d9f3e4;border-color:#a8dfc0;color:#17753f}.nav .r{background:#fdebd0;border-color:#f3c88a;color:#a35d05}.nav .c{background:var(--wa);border-color:var(--wa);color:#3a2d00}
+.leg{font-size:12px;color:var(--mu);margin-top:12px;display:grid;gap:3px}
+.tag{display:inline-block;background:var(--pr);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px}
+.q{font-size:17px;margin:14px 0;padding:14px 16px;background:var(--bg);border-left:4px solid var(--pr);border-radius:8px;white-space:pre-line}
+.o{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1.5px solid var(--ln);border-radius:11px;font-weight:500}
+.o b{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none}
+.o.s{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,transparent)}.o.s b{background:var(--pr);color:#fff}
+.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.o.ok b{background:var(--ok);color:#fff}
+.o.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,transparent)}.o.no b{background:var(--no);color:#fff}
+.o span.pt{margin-left:auto;font-size:12px;font-weight:700;color:var(--mu)}
+.ft{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--ln)}
+.ex-box{margin-top:14px;padding:14px 16px;border-radius:11px;background:var(--bg);border:1px solid var(--ln);font-size:14px}
+.ex-box h4{margin:10px 0 3px;font-size:13px}.ex-box h4:first-child{margin-top:0}.ex-box pre{margin:0;white-space:pre-wrap;font:13px ui-monospace,monospace}
+.ex-box li{margin:3px 0}.ex-box ul{padding-left:20px;margin:0}
+.hero{background:linear-gradient(135deg,#4f5fe0,#8a55c9);color:#fff;border-radius:14px;padding:26px;text-align:center;margin-bottom:16px}
+.hero .n{font-size:56px;font-weight:800;line-height:1}.hero .c{display:flex;justify-content:space-around;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hero .c b{font-size:28px;display:block;color:#7fe7ff}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:13px}.pill.ok{background:#d9f3e4;color:#17753f}.pill.no{background:#fde4e4;color:#a33}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.sc{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;position:relative}.sc i{display:block;height:100%;background:var(--pr)}
+.rv{border-top:1px solid var(--ln);padding:16px 0}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}summary::-webkit-details-marker{display:none}
+summary .mu{font-weight:500;font-size:12.5px;color:var(--mu)}details.card[open]>summary{padding-bottom:2px}details.sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}
+.gr{display:grid;grid-template-columns:54px 1fr 1fr;gap:8px;align-items:end;margin-bottom:4px}.gr b{padding-bottom:9px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bigs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}@media(max-width:700px){.bigs{grid-template-columns:1fr}}
+.bigbox{display:block;text-align:left;padding:28px 26px;border-radius:18px;border:2px solid var(--ln);background:var(--card)}.bigbox h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px}.bigbox p{margin:6px 0 14px;color:var(--mu);font-weight:500}.bigbox span{font-size:13px;font-weight:700;color:var(--pr)}
+.bigbox:hover{border-color:var(--pr)}.bigbox.sel{border-color:var(--pr);background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 16%,var(--card)),var(--card))}
+.panel .seg button{white-space:normal}.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.ph h2{margin:0}.hint{font-size:12.5px;color:var(--mu);margin-top:6px}
+.sect{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}.sect h3{margin:0 0 8px;font-size:14px}
+.ico{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.6);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:50}.mo{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:20px}
+.hb{display:flex;gap:8px;flex-wrap:wrap}.mo.w{max-width:780px}code{background:var(--bg);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,monospace}
+.stp{padding-left:20px;margin:0}.stp li{margin:10px 0}pre.box{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;font:12.5px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-height:260px;overflow:auto;margin:8px 0 0}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const DEFAULT_API='https://script.google.com/macros/s/AKfycbyigUxJBBHx9BiDpgD4F9NgWxs8-Lr8sd4b5jkVkjIx77d4lC-FQ6qi2Jp6iGu7XwJY/exec';/* tempel URL Web App Apps Script di sini SEKALI, lalu cukup isi API key + link Doc di web */
+const VIDEO_URL='';/* tempel link video YouTube tutorial di sini */
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const DEMO=`#TWK
+Pancasila sebagai dasar negara tercantum dalam ...
+A. Pembukaan UUD 1945
+B. Batang Tubuh UUD 1945
+C. Penjelasan UUD 1945
+D. Ketetapan MPR
+E. Undang-Undang
+Jawaban: A
+Pembahasan: Rumusan Pancasila terdapat pada alinea keempat Pembukaan UUD 1945.
+Detail: Pembukaan UUD 1945 memuat tujuan negara, dasar negara, dan bentuk negara.
+Opsi A: Benar, alinea keempat Pembukaan.
+Opsi B: Salah, Batang Tubuh berisi pasal-pasal.
+Opsi C: Salah, Penjelasan menguraikan pasal.
+Opsi D: Salah, TAP MPR adalah produk hukum turunan.
+Opsi E: Salah, UU berada di bawah UUD.
+---
+#TIU
+Jika 3x + 5 = 20, maka nilai x adalah ...
+A. 3
+B. 4
+C. 5
+D. 6
+E. 7
+Jawaban: C
+Hitungan: 3x + 5 = 20
+3x = 20 - 5 = 15
+x = 15 / 3 = 5
+Pembahasan: Pindahkan konstanta ke ruas kanan, lalu bagi dengan koefisien x.
+Opsi A: x=3 menghasilkan 14.
+Opsi B: x=4 menghasilkan 17.
+Opsi C: x=5 menghasilkan 20, tepat.
+Opsi D: x=6 menghasilkan 23.
+Opsi E: x=7 menghasilkan 26.
+---
+#TKP
+Hujan yang turun membuat lantai kantor menjadi licin dan kotor. Maka agar pelanggan merasa nyaman yang perlu Anda lakukan adalah ...
+A. Menjaga kebersihan lantai agar tetap kering
+B. Membuat jalur darurat agar pelanggan tetap nyaman
+C. Menyediakan tempat penitipan alas kaki
+D. Memasang kardus di sepanjang jalan agar lantai tetap kering
+E. Melarang setiap karyawan atau pengunjung masuk kantor dalam keadaan basah
+Skor: A=5,B=3,C=2,D=4,E=1
+Pembahasan: Pelayanan terbaik adalah solusi langsung yang menjaga keselamatan dan kenyamanan tanpa membatasi pelanggan.
+Opsi A: Paling proaktif dan menyentuh akar masalah.
+Opsi B: Baik, tetapi tidak menyelesaikan lantai licin.
+Opsi C: Kurang relevan dengan masalah lantai.
+Opsi D: Membantu, tetapi bersifat sementara.
+Opsi E: Menghambat pelayanan.`;
+function parse(text,src){const out=[];let cat='TWK';
+ text.replace(/\r/g,'').split(/^\s*-{3,}\s*$/m).forEach(b=>{
+  const q={cat,opt:{},note:{},src,soal:''};let f='soal',m;
+  b.split('\n').forEach(l=>{l=l.trim();if(!l)return;
+   if(m=l.match(/^#\s*(TWK|TIU|TKP|SKB)\b/i)){cat=q.cat=m[1].toUpperCase();return}
+   if(m=l.match(/^Kategori\s*[:=]\s*(\w+)/i)){q.cat=m[1].toUpperCase();return}
+   if(m=l.match(/^Opsi\s*([A-E])\s*[:=]\s*(.*)/i)){f='n'+m[1].toUpperCase();q.note[f[1]]=m[2];return}
+   if(m=l.match(/^Jawaban\s*[:=]\s*([A-E])/i)){q.jawab=m[1].toUpperCase();f='';return}
+   if(m=l.match(/^Skor\s*[:=]\s*(.*)/i)){q.skor={};m[1].replace(/([A-E])\s*=\s*(\d)/gi,(_,k,v)=>q.skor[k.toUpperCase()]=+v);f='';return}
+   if(m=l.match(/^(Pembahasan|Hitungan|Detail)\s*[:=]\s*(.*)/i)){f=m[1].toLowerCase();q[f]=m[2];return}
+   if(m=l.match(/^([A-E])[.)]\s+(.*)/)){q.opt[m[1]]=m[2];f='o'+m[1];return}
+   if(f==='soal')q.soal+=(q.soal?' ':'')+(q.soal?l:l.replace(/^\d+[.)]\s+/,''));
+   else if(f[0]==='o')q.opt[f[1]]+=' '+l;else if(f[0]==='n'&&f.length===2)q.note[f[1]]+=' '+l;else if(f)q[f]+='\n'+l});
+  if(q.soal&&Object.keys(q.opt).length>1&&(q.jawab||q.skor)){if(!q.jawab&&q.skor)q.jawab=Object.keys(q.skor).sort((a,b)=>q.skor[b]-q.skor[a])[0];out.push(q)}});
+ return out}
+const DEF={mode:'SKD',order:'cat',validate:'end',durs:{SKD:100,TWK:27,TIU:32,TKP:41,SKB:90},n:{TWK:30,TIU:35,TKP:45,SKB:90},pg:{TWK:65,TIU:80,TKP:156,SKB:0},target:400,api:'',key:'',docs:[],paste:''};
+const API=()=>(cfg.api||DEFAULT_API).trim(),KEY=()=>(cfg.key||'').trim();
+let cfg=Object.assign({},DEF,LS('cfg')||{}),bank=LS('bank')||parse(DEMO,'Contoh'),E=null,view='home',msg='',tick;
+const save=()=>LS('cfg',cfg),shuf=a=>{a=[...a];for(let i=a.length;i>1;i--){const j=Math.random()*i|0;[a[i-1],a[j]]=[a[j],a[i-1]]}return a};
+const pts=(q,a)=>!a?0:q.skor?(q.skor[a]||0):a===q.jawab?5:(q.cat==='TKP'?1:0);
+const mx=q=>q.skor?Math.max(...Object.values(q.skor)):5;
+const cats=()=>cfg.mode==='SKD'?['TWK','TIU','TKP']:[cfg.mode];
+function build(){const p=cats().map(c=>{let x=bank.filter(q=>q.cat===c);if(cfg.order!=='bank')x=shuf(x);return x.slice(0,cfg.n[c])});return cfg.order==='random'?shuf(p.flat()):p.flat()}
+const mmss=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+/* ---------- HOME ---------- */
+let op={sel:null,modal:0,test:'',tut:''};
+function pickGrp(g){op.sel=g;if(g==='SKB')cfg.mode='SKB';else if(cfg.mode==='SKB')cfg.mode='SKD';save();draw()}
+function home(){const grp=op.sel,cnt=c=>bank.filter(q=>q.cat===c).length,cs=cats();
+const b=(on,js,t)=>`<button class="${on?'on':''}" onclick="${js}">${t}</button>`;
+const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>b(cfg[k]===v,`cfg.${k}='${v}';save();draw()`,t)).join('')}</div>`;
+const gr=c=>`<div class="gr"><b>${c}</b><div><label>Jumlah soal</label><input type="number" min="0" value="${cfg.n[c]}" onchange="cfg.n['${c}']=+this.value;save()"></div><div><label>Passing grade</label><input type="number" min="0" value="${cfg.pg[c]}" onchange="cfg.pg['${c}']=+this.value;save()"></div></div>`;
+const big=(g,t,sub,meta)=>`<button class="bigbox ${grp===g?'sel':''}" onclick="pickGrp('${g}')"><h2>${t}</h2><p>${sub}</p><span>${meta}</span></button>`;
+const hO={cat:'Soal diacak, tetapi blok tetap berurutan TWK → TIU → TKP.',random:'Semua kategori dicampur dan diacak.',bank:'Urutan sesuai bank soal, tanpa diacak.'},hV={live:'Kunci, pembahasan, dan penjelasan opsi muncul langsung setelah memilih (jawaban terkunci).',end:'Kunci dan pembahasan baru muncul di akhir sesi.'};
+const panel=!grp?'':`<div class="card panel"><div class="ph"><h2>Atur tes ${grp}</h2><button class="gh" onclick="op.sel=null;draw()">Tutup</button></div>
+${grp==='SKD'?`<label>Materi</label><div class="seg">${[['SKD','Semua'],['TWK','TWK'],['TIU','TIU'],['TKP','TKP']].map(([v,t])=>b(cfg.mode===v,`cfg.mode='${v}';save();draw()`,t)).join('')}</div>`:''}
+<label>Susunan soal</label>${seg('order',grp==='SKD'&&cfg.mode==='SKD'?[['cat','Acak per kategori'],['random','Acak campur'],['bank','Urut bank']]:[['cat','Acak'],['bank','Urut bank']])}<div class="hint">${hO[cfg.mode==='SKD'?cfg.order:(cfg.order==='bank'?'bank':'random')]}</div>
+<label>Mode validasi</label>${seg('validate',[['live','Per klik'],['end','Akhir sesi']])}<div class="hint">${hV[cfg.validate]}</div>
+<div class="sect"><h3>⚙ Pengaturan angka</h3>${cs.map(gr).join('')}
+<div class="row2"><div><label>Durasi (menit)</label><input type="number" min="1" value="${cfg.durs[cfg.mode]}" onchange="cfg.durs[cfg.mode]=+this.value;save()"></div>
+<div><label>Target skor${cfg.mode==='SKD'?' (maks 550)':''}</label><input type="number" min="0" value="${cfg.target}" onchange="cfg.target=+this.value;save()"></div></div>
+<div class="hint">PG bawaan SKD (65 / 80 / 156) mengacu pada ketentuan terakhir yang saya ketahui. Cocokkan dengan pengumuman resmi 2026. Untuk SKB isi sesuai instansi.</div></div>
+<button class="pri big" style="width:100%;margin-top:16px" onclick="start()">Mulai tes ${cfg.mode==='SKD'?'SKD lengkap':cfg.mode}</button></div>`;
+const h=LS('hist')||[];
+return `<div class="hd"><div><h1>Simulasi CAT CPNS 2026</h1><small>Bank soal: ${bank.length} soal · TWK ${cnt('TWK')} · TIU ${cnt('TIU')} · TKP ${cnt('TKP')} · SKB ${cnt('SKB')}</small></div><div class="sp"></div><div class="hb"><button class="ico" onclick="video()">▶ Video</button><button class="ico" onclick="op.tut='cara';draw()">📖 Tutorial</button><button class="ico" onclick="op.modal=1;draw()">⚙ Pengaturan</button></div></div>
+<div class="wrap"><div class="bigs">${big('SKD','SKD','Seleksi Kompetensi Dasar · TWK, TIU, TKP',`${cfg.n.TWK+cfg.n.TIU+cfg.n.TKP} soal · ${cfg.durs.SKD} menit · maks 550`)}${big('SKB','SKB','Seleksi Kompetensi Bidang · sesuai formasi',`${cfg.n.SKB} soal · ${cfg.durs.SKB} menit`)}</div>
+${panel}<div class="card"><h2>Riwayat terakhir</h2>${h.length?`<table>${h.slice(0,6).map(r=>`<tr><td>${esc(r.tgl)}</td><td>${esc(r.mode)}</td><td><b>${r.skor}</b>/${r.maks}</td><td><span class="pill ${r.lulus?'ok':'no'}">${r.lulus?'Lulus PG':'Belum PG'}</span></td></tr>`).join('')}</table>`:'<div class="msg">Belum ada riwayat. Pilih SKD atau SKB untuk memulai.</div>'}</div></div>`}
+function modal(){if(!op.modal)return'';const bad=/^(Gagal|✘)/.test(op.test||msg);
+return `<div class="ov" onclick="if(event.target===this){op.modal=0;draw()}"><div class="mo"><div class="ph"><h2>⚙ Koneksi &amp; Bank Soal</h2><button class="gh" onclick="op.modal=0;draw()">✕</button></div>
+<label>URL Web App Apps Script (API_URL)</label><input value="${esc(cfg.api||DEFAULT_API)}" placeholder="https://script.google.com/macros/s/.../exec" onchange="cfg.api=this.value.trim();save()">
+<label>API Key (API_KEY di Code.gs)</label><input type="password" value="${esc(cfg.key)}" onchange="cfg.key=this.value.trim();save()">
+<div class="ft" style="margin-top:10px;padding-top:0;border:0"><button onclick="ping()">Tes koneksi</button><button class="gh" onclick="cfg.api='';save();draw()">Kembalikan default URL</button></div>
+${op.test?`<div class="msg ${/^✘/.test(op.test)?'e':''}">${esc(op.test)}</div>`:''}
+<div class="sect"><h3>Link Google Doc (multi bank soal)</h3>${cfg.docs.map((d,i)=>`<div class="doc"><input value="${esc(d.label)}" placeholder="Nama" onchange="cfg.docs[${i}].label=this.value;save()"><input value="${esc(d.url)}" placeholder="Link Doc" onchange="cfg.docs[${i}].url=this.value;save()"><button onclick="cfg.docs.splice(${i},1);save();draw()">✕</button></div>`).join('')||'<div class="msg">Belum ada Doc. Tambahkan link share Doc bank soal.</div>'}
+<div class="ft" style="margin-top:8px;padding-top:0;border:0"><button onclick="cfg.docs.push({label:'Doc ${cfg.docs.length+1}',url:''});save();draw()">+ Tambah Doc</button><button class="pri" onclick="sync()">Muat bank soal</button><button class="gh" onclick="bank=parse(DEMO,'Contoh');LS('bank',bank);msg='Memakai soal contoh.';draw()">Soal contoh</button></div>
+<div class="msg ${/^Gagal/.test(msg)?'e':''}">${esc(msg)||'Bank saat ini: '+bank.length+' soal.'}</div></div>
+<details class="sub"><summary>Tempel teks soal langsung</summary><textarea placeholder="#TWK&#10;Soal...&#10;A. ...&#10;Jawaban: A" onchange="cfg.paste=this.value;save()">${esc(cfg.paste)}</textarea></details></div></div>`}
+async function ping(){op.test='Menguji koneksi...';draw();try{const r=await fetch(`${API()}?action=ping&key=${encodeURIComponent(KEY())}`).then(r=>r.json());
+ op.test=r.v?(r.keyOk?`✔ Terhubung. Script versi ${r.v}, API key cocok.`:`✘ Script terhubung (versi ${r.v}) tetapi API key TIDAK sama dengan API_KEY di Code.gs.`):`✘ Script menjawab: ${r.error||'respons tak dikenal'}. Script belum versi terbaru: salin Code.gs baru, lalu Deploy > Manage deployments > pensil > New version > Deploy.`}catch(e){op.test='✘ Tidak bisa terhubung ('+e.message+'). Cek URL dan pastikan akses Web App = Anyone.'}draw()}
+
+/* ---------- TUTORIAL & PROMPT ---------- */
+function video(){VIDEO_URL?window.open(VIDEO_URL,'_blank','noopener'):alert('Link video belum diisi. Isi VIDEO_URL di bagian atas index.html.')}
+const FMT=['#TIU','Jika 3x + 5 = 20, maka nilai x adalah ...','A. 3','B. 4','C. 5','D. 6','E. 7','Jawaban: C','Pembahasan: Pindahkan konstanta ke ruas kanan, lalu bagi dengan koefisien x.','Hitungan: 3x + 5 = 20','3x = 20 - 5 = 15','x = 15 / 3 = 5','Detail: Paragraf pertama penjelasan konsep.','Paragraf kedua boleh ditulis di baris baru, tanpa awalan.','Opsi A: x=3 menghasilkan 14, bukan 20.','Opsi B: x=4 menghasilkan 17.','Opsi C: x=5 menghasilkan 20, tepat.','Opsi D: x=6 menghasilkan 23.','Opsi E: x=7 menghasilkan 26.','---','#TKP','Hujan membuat lantai kantor licin. Agar pelanggan nyaman, yang Anda lakukan adalah ...','A. Menjaga lantai tetap kering','B. Membuat jalur darurat','C. Menyediakan tempat penitipan alas kaki','D. Memasang kardus di sepanjang jalan','E. Melarang pengunjung masuk','Skor: A=5,B=3,C=2,D=4,E=1','Pembahasan: Solusi terbaik menjaga keselamatan tanpa membatasi pelanggan.','Opsi A: Skor 5, paling proaktif.','Opsi B: Skor 3, belum menyelesaikan lantai licin.','Opsi C: Skor 2, kurang relevan.','Opsi D: Skor 4, membantu tetapi sementara.','Opsi E: Skor 1, menghambat pelayanan.'].join('\n');
+const pr={k:'SKD',n:10,topik:'',lvl:'HOTS penuh dengan jebakan pada opsi',len:'artikel',bid:''};
+function buildPrompt(){const k=pr.k,sk=k==='SKB',all=k==='SKD',cs=all?['TWK','TIU','TKP']:[k],tp=(pr.topik||'').trim(),bid=(pr.bid||'').trim();
+ const topik=tp?'topik: '+tp:'topik dibebaskan kepadamu: pilih sendiri topik yang beragam dan sebarkan merata di seluruh sub-materi kisi-kisi, jangan mengulang topik yang sama, dan variasikan konsep, studi kasus, serta tingkat jebakan';
+ const kunci=all?'TWK dan TIU: tulis "Jawaban: X" (satu huruf A-E). TKP: JANGAN tulis Jawaban, tulis "Skor: A=5,B=3,C=2,D=4,E=1" (nilai 1-5, tiap nilai dipakai sekali, 5 = paling tepat)':k==='TKP'?'Skor: A=5,B=3,C=2,D=4,E=1 (TKP: JANGAN tulis Jawaban. Tiap opsi diberi nilai 1-5, tiap nilai dipakai sekali, 5 = paling tepat)':'Jawaban: X (satu huruf A-E)';
+ const isi={TWK:'Pilar negara (Pancasila, UUD 1945, Bhinneka Tunggal Ika, NKRI), nasionalisme, integritas, bela negara, bahasa Indonesia, pilar sosial budaya, TIK. Sebutkan dasar hukum atau pasal di Detail bila ada.',
+ TIU:'Verbal (sinonim, antonim, analogi, silogisme, analitis), numerik (deret, aritmetika, perbandingan, persen, jarak-waktu, aljabar), figural dideskripsikan dengan kata-kata. Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
+ TKP:'Situasi kerja nyata dengan semua opsi masuk akal tetapi berbeda kualitas: pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, anti-radikalisme. Pembahasan menjelaskan mengapa urutan skornya demikian.',
+ SKB:'Soal teknis sesuai bidang'+(bid?' '+bid:'')+': konsep, regulasi, studi kasus, dan perhitungan bila relevan. Sebutkan regulasi atau rujukan di Detail bila ada.'};
+ const ex=k==='TKP'?'Skor: A=5,B=3,C=2,D=4,E=1':'Jawaban: C';
+ const exOpts=['A. ...','B. ...','C. ...','D. ...','E. ...'],exNote=['Pembahasan: ...','Detail: paragraf pertama.','paragraf kedua.','Opsi A: ...','Opsi B: ...','Opsi C: ...','Opsi D: ...','Opsi E: ...'];
+ const example=all?['#TWK','Teks soal ...',...exOpts,'Jawaban: C',...exNote,'---','(soal TWK berikutnya, lalu TIU, lalu TKP, dengan bentuk yang sama)','---','#TKP','Teks soal ...',...exOpts,'Skor: A=5,B=3,C=2,D=4,E=1',...exNote]:['#'+k,'Teks soal ...',...exOpts,ex,...exNote,'---','(soal berikutnya dengan bentuk yang sama)'];
+ return ['Kamu adalah penyusun soal profesional untuk seleksi CPNS Indonesia ('+(sk?'SKB'+(bid?' bidang '+bid:''):all?'SKD lengkap: TWK, TIU, TKP':'SKD subtes '+k)+') yang mengikuti kisi-kisi dan gaya soal CAT BKN terbaru.','',
+'TUGAS',all?'Buat '+pr.n+' soal untuk MASING-MASING kategori TWK, TIU, dan TKP (total '+pr.n*3+' soal), berurutan TWK dulu, lalu TIU, lalu TKP. Untuk semuanya, '+topik+'. Tingkat kesulitan: '+pr.lvl+'. ':'Buat '+pr.n+' soal kategori '+k+', '+topik+'. Tingkat kesulitan: '+pr.lvl+'. ',
+(pr.len==='artikel'?'Bagian Detail berupa 3-4 paragraf seperti artikel belajar: konsep inti, cara menjawab, jebakan umum, dan variasi soal lain yang mungkin muncul.':'Bagian Detail ringkas, 1-2 paragraf.'),'',
+'ATURAN FORMAT (WAJIB, karena output dibaca program)',
+'1. Tulis sebagai TEKS BIASA di dalam satu code block. Jangan pakai bold, miring, tabel, bullet, atau penomoran soal.',
+all?'2. Baris pertama output: #TWK. Setelah soal TWK terakhir tulis ---, lalu baris #TIU tepat sebelum soal TIU pertama (tanpa baris kosong), dan lakukan hal yang sama untuk #TKP.':'2. Baris pertama output: #'+k,
+'3. Pisahkan setiap soal dengan satu baris berisi tepat tiga tanda strip: ---',
+'4. Urutan isi tiap soal: teks soal (boleh beberapa baris, tanpa nomor) lalu lima opsi "A. " sampai "E. " masing-masing di baris baru, lalu kunci, lalu Pembahasan: ..., '+(k==='TIU'||sk||all?'lalu Hitungan: ... (hanya untuk soal hitungan, boleh beberapa baris), ':'')+'lalu Detail: ..., lalu Opsi A: ... sampai Opsi E: ... (penjelasan tiap opsi, satu opsi satu baris).',
+'5. Kunci jawaban: '+kunci+'.',
+'6. Di dalam Pembahasan, Hitungan, Detail, dan Opsi X, JANGAN ada baris yang diawali pola "A. " sampai "E. ", "Jawaban:", "Skor:", "Pembahasan:", "Hitungan:", "Detail:", "Opsi A:" dan sejenisnya, atau tanda "#". Gunakan kalimat biasa.',
+'7. Semua kata kunci ditulis persis seperti di atas dan diikuti titik dua.','',
+'ATURAN ISI',...cs.map(c=>'- '+(all?c+': ':'')+isi[c]),'- Distraktor harus masuk akal dan tiap opsi salah punya sumber jebakan yang berbeda, bukan asal salah.','- Posisi kunci diacak, jangan dominan satu huruf.','- Bahasa baku, jelas, tidak ambigu, tanpa unsur SARA atau politik praktis.','- Pastikan fakta, pasal, dan angka akurat. Bila ragu, sebutkan sumbernya di Detail.','- Opsi A sampai Opsi E wajib terisi untuk semua soal.','',
+'CONTOH BENTUK OUTPUT',...example,'',
+'Sekarang buat soalnya. Keluarkan HANYA code block berisi soal, tanpa kata pengantar dan penutup.'].join('\n')}
+function copyTxt(t,btn){const o=btn.textContent,ok=()=>{btn.textContent='✔ Tersalin';setTimeout(()=>btn.textContent=o,1500)},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+function copyEl(id,btn){const e=document.getElementById(id);copyTxt(e.tagName==='TEXTAREA'?e.value:e.textContent,btn)}
+function updPrompt(){pr.n=+$('#pn').value||10;pr.topik=$('#pt').value;pr.lvl=$('#pl').value;pr.len=$('#pd').value;const b=$('#pb');if(b)pr.bid=b.value;$('#promptBox').value=buildPrompt()}
+function tutorial(){if(!op.tut)return'';const t=op.tut;
+ const tabs=[['cara','Cara memasukkan soal'],['format','Aturan format'],['prompt','Prompt AI']];
+ const kw=[['#TWK #TIU #TKP #SKB','Penanda kategori. Berlaku sampai penanda berikutnya. Judul tab Doc dengan nama yang sama juga dikenali.'],['---','Pemisah antar soal, ditulis sendirian di satu baris.'],['Teks soal','Baris sebelum "A.". Boleh beberapa baris, tanpa nomor.'],['A. sampai E.','Lima opsi, tiap opsi diawali huruf, titik, dan spasi.'],['Jawaban: C','Kunci untuk TWK, TIU, dan SKB.'],['Skor: A=5,B=3,C=2,D=4,E=1','Kunci TKP (nilai 1-5 per opsi). Bisa juga dipakai untuk bobot khusus di soal lain.'],['Pembahasan: / Hitungan: / Detail:','Penjelasan. Boleh beberapa baris. Hitungan untuk soal TIU numerik.'],['Opsi A: sampai Opsi E:','Penjelasan tiap opsi (jebakan, alasan skor).']];
+ let body='';
+ if(t==='cara')body=`<ol class="stp"><li><b>Buat Google Doc bank soal.</b> Boleh satu Doc dengan tab bernama #TWK, #TIU, #TKP (atau #SKB), atau beberapa Doc terpisah. Jika tidak memakai tab, awali Doc dengan baris penanda kategori.</li>
+<li><b>Isi soal</b> sesuai tab "Aturan format". Tempel dengan Ctrl+Shift+V, lalu matikan Tools &gt; Preferences &gt; "Automatically detect lists" supaya "A." tidak diubah menjadi daftar otomatis.</li>
+<li><b>Pasang Apps Script (sekali saja).</b> Buat Spreadsheet &gt; Extensions &gt; Apps Script, tempel isi <code>Code.gs</code>, ganti <code>API_KEY</code>, lalu Deploy &gt; New deployment &gt; Web app (Execute as: Me, Who has access: Anyone). Salin URL-nya ke <code>DEFAULT_API</code> di <code>index.html</code> atau ke ⚙ Pengaturan.</li>
+<li><b>Bagikan Doc</b> ke akun yang men-deploy script, atau ubah akses menjadi siapa saja yang memiliki link.</li>
+<li><b>Hubungkan di web:</b> buka ⚙ Pengaturan, isi API Key, Tambah Doc (tempel link), lalu Muat bank soal. Hitungan TWK, TIU, dan TKP di bagian atas layar harus sesuai jumlah soalmu.</li>
+<li><b>Pilih SKD atau SKB</b>, atur susunan soal, mode validasi, dan pengaturan angka, lalu mulai tes.</li>
+<li><b>Memperbarui soal:</b> edit Doc, lalu klik Muat bank soal lagi. Tanpa Apps Script, tempel teks soal langsung di ⚙ Pengaturan &gt; Tempel teks soal langsung.</li></ol>`;
+ if(t==='format')body=`<table>${kw.map(([a,b])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join('')}</table>
+<div class="hint">Bobot bawaan: TWK, TIU, dan SKB benar bernilai 5 (salah atau kosong 0), TKP bernilai 1-5 per opsi. Soal tanpa kunci (Jawaban atau Skor) atau dengan kurang dari 2 opsi dilewati. Jangan awali baris penjelasan dengan pola "A. ", "Jawaban:", dan sejenisnya.</div>
+<div class="ph" style="margin-top:14px"><h3 style="margin:0;font-size:14px">Contoh dua soal</h3><button onclick="copyEl('fmtBox',this)">Salin contoh</button></div><pre class="box" id="fmtBox">${esc(FMT)}</pre>`;
+ if(t==='prompt'){if(!pr.lvl)pr.lvl='HOTS penuh dengan jebakan pada opsi';const sel=(v,l)=>`<option ${pr.lvl===v?'selected':''}>${v}</option>`;
+ body=`<div class="hint" style="margin:0 0 6px">Isi bagian di bawah, salin prompt ke AI favoritmu, lalu tempel hasilnya ke Google Doc atau ke ⚙ Pengaturan &gt; Tempel teks soal langsung.</div>
+<div class="row2"><div><label>Kategori</label><select onchange="pr.k=this.value;draw()">${['SKD','TWK','TIU','TKP','SKB'].map(k=>`<option value="${k}" ${pr.k===k?'selected':''}>${k==='SKD'?'SKD (TWK+TIU+TKP)':k}</option>`).join('')}</select></div><div><label>${pr.k==='SKD'?'Soal per kategori':'Jumlah soal'}</label><input id="pn" type="number" min="1" max="30" value="${pr.n}" oninput="updPrompt()"></div></div>
+<label>Topik atau subtes (opsional)</label><input id="pt" value="${esc(pr.topik)}" placeholder="Kosongkan = AI memilih topik beragam sendiri" oninput="updPrompt()"><div class="hint">Boleh dikosongkan. AI akan memilih topik yang beragam sesuai kisi-kisi. Untuk SKD, mengosongkan topik membuat tiap kategori mendapat topiknya sendiri.${pr.k==='SKD'?` Total soal: ${pr.n*3}. Bila hasil terpotong, kurangi jumlah soal atau buat per kategori.`:''}</div>
+${pr.k==='SKB'?`<label>Bidang atau formasi</label><input id="pb" value="${esc(pr.bid)}" placeholder="contoh: Guru Matematika" oninput="updPrompt()">`:''}
+<div class="row2"><div><label>Tingkat</label><select id="pl" onchange="updPrompt()">${['HOTS penuh dengan jebakan pada opsi','sedang','campuran mudah sampai sulit'].map(v=>sel(v)).join('')}</select></div><div><label>Penjelasan</label><select id="pd" onchange="updPrompt()"><option value="artikel" ${pr.len==='artikel'?'selected':''}>Panjang seperti artikel</option><option value="ringkas" ${pr.len==='ringkas'?'selected':''}>Ringkas</option></select></div></div>
+<div class="ph" style="margin-top:14px"><h3 style="margin:0;font-size:14px">Prompt siap salin</h3><button class="pri" onclick="copyEl('promptBox',this)">Salin prompt</button></div>
+<textarea id="promptBox" readonly style="min-height:280px">${esc(buildPrompt())}</textarea>`}
+ return `<div class="ov" onclick="if(event.target===this){op.tut='';draw()}"><div class="mo w"><div class="ph"><h2>📖 Tutorial</h2><button class="gh" onclick="op.tut='';draw()">✕</button></div>
+<div class="seg" style="margin-bottom:12px">${tabs.map(([v,l])=>`<button class="${t===v?'on':''}" onclick="op.tut='${v}';draw()">${l}</button>`).join('')}</div>${body}
+<div class="ft" style="margin-top:14px;padding-top:12px"><button onclick="video()">▶ Tonton video tutorial</button></div></div></div>`}
+async function sync(){msg='Memuat...';draw();try{let qs=[];if(cfg.paste.trim())qs.push(...parse(cfg.paste,'Tempel'));
+ const ds=cfg.docs.filter(d=>d.url.trim());if(ds.length&&!API())throw new Error('URL Apps Script belum diatur (isi DEFAULT_API di index.html atau buka Lanjutan)');if(ds.length&&!KEY())throw new Error('API key belum diisi');
+ for(const d of ds){const id=(d.url.match(/\/d\/([\w-]+)/)||[,d.url.trim()])[1];const r=await fetch(`${API()}?action=doc&id=${id}&key=${encodeURIComponent(KEY())}`).then(r=>r.json());if(!r.ok)throw new Error(r.error||'ditolak');qs.push(...parse(r.text,d.label))}
+ if(!qs.length)throw new Error('tidak ada soal valid ditemukan, cek format');bank=qs;LS('bank',qs);msg=`Berhasil memuat ${qs.length} soal.`}catch(e){msg='Gagal: '+e.message}draw()}
+
+/* ---------- UJIAN ---------- */
+function start(){const qs=build();if(!qs.length){alert('Bank soal untuk kategori ini kosong. Buka ⚙ Pengaturan lalu Muat bank soal.');return}
+ E={qs,ans:{},ragu:{},i:0,t:cfg.durs[cfg.mode]*60,done:0};view='exam';clearInterval(tick);tick=setInterval(()=>{E.t--;const el=$('#tm');if(el)el.textContent=mmss(Math.max(E.t,0));if(E.t<=0)finish()},1000);draw()}
+function expl(q,a){const ok=a===q.jawab;return `<div class="ex-box">
+${q.skor?`<h4>Skor jawabanmu: ${pts(q,a)} dari ${mx(q)}</h4>`:`<h4>${a?(ok?'✔ Jawaban benar':'✘ Jawaban salah'):'Belum dijawab'}. Kunci: ${q.jawab}</h4>`}
+${q.pembahasan?`<h4>Pembahasan</h4><div style="white-space:pre-line">${esc(q.pembahasan)}</div>`:''}
+${q.hitungan?`<h4>Perhitungan</h4><pre>${esc(q.hitungan)}</pre>`:''}
+${q.detail?`<h4>Detail terkait</h4><div style="white-space:pre-line">${esc(q.detail)}</div>`:''}
+${Object.keys(q.note).length?`<h4>Penjelasan tiap opsi</h4><ul>${Object.keys(q.opt).map(k=>`<li><b>${k}</b>${q.skor?` (skor ${q.skor[k]??0})`:''}: ${esc(q.note[k]||'-')}</li>`).join('')}</ul>`:''}</div>`}
+function exam(){const q=E.qs[E.i],a=E.ans[E.i],lock=cfg.validate==='live'&&a,tot=E.qs.length,dn=Object.keys(E.ans).length;
+return `<div class="hd"><div><h1>Simulasi CAT ${cfg.mode}</h1><small>Tes sedang berlangsung</small></div><div class="pg"><div class="bar"><i style="width:${dn/tot*100}%"></i></div><span>${dn} / ${tot}</span></div><div class="tm" id="tm">${mmss(E.t)}</div></div>
+<div class="wrap"><div class="ex"><div class="card"><div class="nav">${E.qs.map((_,i)=>`<button class="${i===E.i?'c':E.ragu[i]?'r':E.ans[i]?'a':''}" onclick="E.i=${i};draw()">${i+1}</button>`).join('')}</div>
+<div class="leg"><span>🟩 Sudah dijawab</span><span>🟨 Soal aktif</span><span>🟧 Ragu-ragu</span><span>🟥 Belum dijawab</span></div></div>
+<div class="card"><h2 style="font-size:22px;margin-bottom:8px">Soal ${E.i+1} dari ${tot}</h2><span class="tag">${q.cat}</span>
+<div class="q">${esc(q.soal)}</div>
+${Object.keys(q.opt).map(k=>{let c=a===k?'s':'';if(lock){if(q.skor)c=a===k?'s':'';else c=k===q.jawab?'ok':a===k?'no':''}
+ return `<button class="o ${c}" ${lock?'disabled':''} onclick="pick('${k}')"><b>${k}</b><span>${esc(q.opt[k])}</span>${lock&&q.skor?`<span class="pt">+${q.skor[k]||0}</span>`:''}</button>`}).join('')}
+${lock?expl(q,a):''}
+<div class="ft"><button onclick="go(-1)" ${E.i?'':'disabled'}>← Sebelumnya</button><button onclick="E.ragu[E.i]=!E.ragu[E.i];draw()">${E.ragu[E.i]?'Batal ragu':'Ragu-ragu'}</button><div class="sp" style="flex:1"></div>
+<button class="pri" onclick="go(1)">${E.i<tot-1?'Simpan dan Lanjutkan':'Simpan'}</button><button onclick="if(confirm('Selesaikan tes sekarang? ${tot-dn} soal belum dijawab.'))finish()" style="border-color:var(--no);color:var(--no)">Selesai</button></div></div></div></div>`}
+function pick(k){if(cfg.validate==='live'&&E.ans[E.i])return;E.ans[E.i]=k;draw()}
+function go(d){E.i=Math.min(E.qs.length-1,Math.max(0,E.i+d));draw()}
+
+/* ---------- HASIL ---------- */
+function finish(){if(E.done)return;E.done=1;clearInterval(tick);const R={};cats().forEach(c=>R[c]={s:0,m:0,n:0,b:0});
+ E.qs.forEach((q,i)=>{const r=R[q.cat]||(R[q.cat]={s:0,m:0,n:0,b:0});r.m+=mx(q);r.n++;r.s+=pts(q,E.ans[i]);if(E.ans[i]&&pts(q,E.ans[i])>=mx(q))r.b++});
+ const skor=Object.values(R).reduce((a,r)=>a+r.s,0),maks=Object.values(R).reduce((a,r)=>a+r.m,0);
+ const lulus=Object.keys(R).every(c=>R[c].s>=(cfg.pg[c]||0));
+ E.R=R;E.skor=skor;E.maks=maks;E.lulus=lulus;view='res';
+ const rec={tgl:new Date().toLocaleString('id-ID'),mode:cfg.mode,skor,maks,lulus,detail:Object.fromEntries(Object.entries(R).map(([c,r])=>[c,r.s]))};
+ const h=LS('hist')||[];h.unshift(rec);LS('hist',h.slice(0,50));
+ if(API()&&KEY())fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',key:KEY(),...rec,detail:JSON.stringify(rec.detail)})}).catch(()=>{});
+ draw()}
+let flt='all';
+function result(){const{R,skor,maks,lulus}=E,used=cfg.durs[cfg.mode]*60-Math.max(E.t,0);
+return `<div class="hd"><div><h1>Hasil Simulasi</h1><small>CAT ${cfg.mode}</small></div><div class="sp"></div><button class="pri" onclick="view='home';draw()">Kembali ke beranda</button><button onclick="start()">Ulangi tes</button></div>
+<div class="wrap"><div class="hero"><div class="n">${skor}</div>Skor kamu dari ${maks}${cfg.target?` · target ${cfg.target} (${skor>=cfg.target?'tercapai':'kurang '+(cfg.target-skor)})`:''}
+<div class="c">${Object.entries(R).map(([c,r])=>`<div><b>${r.s}</b>${c}</div>`).join('')}</div><div style="margin-top:16px"><span class="pill ${lulus?'ok':'no'}">${lulus?'Lulus passing grade':'Belum lulus passing grade'}</span> <small>· Durasi ${mmss(used)}</small></div></div>
+<div class="card"><h2>Rincian per kategori</h2><table><tr><th>Kategori</th><th>Skor</th><th>PG</th><th>Benar penuh</th><th>Status</th></tr>${Object.entries(R).map(([c,r])=>`<tr><td><b>${c}</b></td><td>${r.s} / ${r.m}<div class="sc"><i style="width:${r.m?r.s/r.m*100:0}%"></i></div></td><td>${cfg.pg[c]||'-'}</td><td>${r.b} / ${r.n}</td><td><span class="pill ${r.s>=(cfg.pg[c]||0)?'ok':'no'}">${r.s>=(cfg.pg[c]||0)?'Lolos':'Kurang '+((cfg.pg[c]||0)-r.s)}</span></td></tr>`).join('')}</table></div>
+<div class="card"><h2>Pembahasan</h2><div class="seg" style="margin-bottom:6px">${[['all','Semua'],['wrong','Belum penuh'],['empty','Kosong']].map(([v,t])=>`<button class="${flt===v?'on':''}" onclick="flt='${v}';draw()">${t}</button>`).join('')}</div>
+${E.qs.map((q,i)=>({q,i,a:E.ans[i]})).filter(x=>flt==='all'||(flt==='empty'?!x.a:x.a&&pts(x.q,x.a)<mx(x.q))).map(({q,i,a})=>`<div class="rv"><span class="tag">${q.cat}</span> <b>Soal ${i+1}</b> · Jawabanmu: ${a||'-'}<div class="q">${esc(q.soal)}</div>${Object.keys(q.opt).map(k=>`<div class="o ${k===q.jawab?'ok':a===k?'no':''}" style="margin:4px 0;padding:8px 12px"><b>${k}</b><span>${esc(q.opt[k])}</span>${q.skor?`<span class="pt">+${q.skor[k]||0}</span>`:''}</div>`).join('')}${expl(q,a)}</div>`).join('')}</div></div>`}
+function draw(){const y=scrollY,m=$('.mo'),ms=m?m.scrollTop:0;$('#app').innerHTML=view==='home'?home()+modal()+tutorial():view==='exam'?exam():result();if(view==='home'){scrollTo(0,y);const m2=$('.mo');if(m2)m2.scrollTop=ms}}
+addEventListener('beforeunload',e=>{if(view==='exam'){e.preventDefault();e.returnValue=''}});draw();
+</script></body></html>

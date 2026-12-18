@@ -1,0 +1,6 @@
+{
+  "name": "Simulasi CAT CPNS",
+  "description": "Platform simulasi Try Out CAT CPNS (TWK, TIU, TKP, dan SKB) dengan kalkulator ambang batas, manajemen waktu, dan sinkronisasi bank soal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
