@@ -1,8 +1,7 @@
 import {
   BookOpen,
   Check,
-  Download,
-  FileText,
+  ListChecks,
   Moon,
   Plus,
   RefreshCw,
@@ -12,13 +11,15 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { CatConfig, ThemePreference } from '../types/cat';
+import { CatConfig, Category, ThemePreference } from '../types/cat';
 import { DEFAULT_API } from '../utils/catParser';
 
 interface SettingsModalProps {
   open: boolean;
   cfg: CatConfig;
   bankCount: number;
+  countsByCategory: Record<Category, number>;
+  skippedCount: number;
   syncMsg: string;
   isSyncing: boolean;
   theme: ThemePreference;
@@ -26,7 +27,7 @@ interface SettingsModalProps {
   onChangeCfg: (updater: (prev: CatConfig) => CatConfig) => void;
   onSyncBank: () => void;
   onLoadDemo: () => void;
-  onLoadBundledPack: (pack: 'skd' | 'skb') => void;
+  onOpenBankList: () => void;
   onOpenTutorial: () => void;
   onClose: () => void;
 }
@@ -35,6 +36,8 @@ export function SettingsModal({
   open,
   cfg,
   bankCount,
+  countsByCategory,
+  skippedCount,
   syncMsg,
   isSyncing,
   theme,
@@ -42,7 +45,7 @@ export function SettingsModal({
   onChangeCfg,
   onSyncBank,
   onLoadDemo,
-  onLoadBundledPack,
+  onOpenBankList,
   onOpenTutorial,
   onClose,
 }: SettingsModalProps) {
@@ -117,9 +120,27 @@ export function SettingsModal({
             >
               Koneksi &amp; Bank Soal
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Bank aktif saat ini: <strong className="tabular-nums">{bankCount} soal</strong>
+            <p className="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
+              Total aktif: <strong className="text-[#0F1E36] dark:text-slate-200">{bankCount} soal</strong>
+              {' · '}TWK {countsByCategory.TWK}
+              {' · '}TIU {countsByCategory.TIU}
+              {' · '}TKP {countsByCategory.TKP}
+              {' · '}SKB {countsByCategory.SKB}
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenBankList();
+              }}
+              className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D63ED] hover:underline dark:text-blue-400 cursor-pointer"
+            >
+              <ListChecks className="h-3.5 w-3.5" />
+              <span>
+                Lihat Daftar Soal Bernomor ({bankCount})
+                {skippedCount > 0 ? ` · ${skippedCount} terlewat` : ''}
+              </span>
+            </button>
           </div>
           <button
             type="button"
@@ -359,98 +380,6 @@ export function SettingsModal({
                 {syncMsg}
               </p>
             )}
-          </div>
-
-          {/* Bundled Ready-to-Use Doc Packs */}
-          <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-            <h3 className="font-display text-sm font-bold text-[#0F1E36] dark:text-white">
-              Unduh Dokumen Bank Soal Siap Gabung ke Google Doc
-            </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              File <strong className="font-semibold">.docx</strong> bisa langsung diunggah ke Google Drive lalu dibuka sebagai Google Docs. File <strong className="font-semibold">.txt</strong> cocok ditempel lewat <code className="font-mono">Ctrl+Shift+V</code> ke tab <code className="font-mono">#TWK / #TIU / #TKP / #SKB</code>.
-            </p>
-
-            <div className="mt-3 space-y-2.5">
-              <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="flex items-start gap-2.5">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#1D63ED] dark:text-blue-400" />
-                  <div>
-                    <p className="text-xs font-bold text-[#0F1E36] dark:text-white">
-                      SKD Standar Terbaru (15 Soal Baru)
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      5 TWK · 5 TIU (termasuk Induktif &amp; Matriks) · 5 TKP
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => onLoadBundledPack('skd')}
-                    className="rounded-lg bg-[#1D63ED] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
-                  >
-                    Gabung ke Web
-                  </button>
-                  <a
-                    href="./bank-soal/SKD_Standar_Terbaru.docx"
-                    download
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-[#1D63ED] hover:text-[#1D63ED] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <Download className="h-3 w-3" />
-                    .docx
-                  </a>
-                  <a
-                    href="./bank-soal/SKD_Standar_Terbaru.txt"
-                    download
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-[#1D63ED] hover:text-[#1D63ED] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <Download className="h-3 w-3" />
-                    .txt
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="flex items-start gap-2.5">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-                  <div>
-                    <p className="text-xs font-bold text-[#0F1E36] dark:text-white">
-                      SKB Pengadministrasi Negara (12 Soal)
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Tata naskah · Kearsipan &amp; SRIKANDI · Excel/BCC · ASN · BMN · 5R
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => onLoadBundledPack('skb')}
-                    className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
-                  >
-                    Gabung ke Web
-                  </button>
-                  <a
-                    href="./bank-soal/SKB_Pengadministrasi_Negara.docx"
-                    download
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <Download className="h-3 w-3" />
-                    .docx
-                  </a>
-                  <a
-                    href="./bank-soal/SKB_Pengadministrasi_Negara.txt"
-                    download
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <Download className="h-3 w-3" />
-                    .txt
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Direct Paste */}

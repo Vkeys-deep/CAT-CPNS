@@ -129,14 +129,25 @@ export function writeStorage<T>(key: string, value: T): void {
   }
 }
 
-export function parseQuestions(text: string, src: string): Question[] {
+export interface SkippedBlock {
+  blockNo: number;
+  cat: Category;
+  reason: string;
+  preview: string;
+}
+
+export function parseQuestionsWithReport(
+  text: string,
+  src: string,
+): { questions: Question[]; skipped: SkippedBlock[] } {
   const out: Question[] = [];
+  const skipped: SkippedBlock[] = [];
   let cat: Category = 'TWK';
 
   text
     .replace(/\r/g, '')
     .split(/^\s*-{3,}\s*$/m)
-    .forEach((block) => {
+    .forEach((block, blockIdx) => {
       const q: Question = {
         cat,
         opt: {},
@@ -217,7 +228,8 @@ export function parseQuestions(text: string, src: string): Question[] {
         }
       });
 
-      if (q.soal && Object.keys(q.opt).length > 1 && (q.jawab || q.skor)) {
+      const optCount = Object.keys(q.opt).length;
+      if (q.soal && optCount > 1 && (q.jawab || q.skor)) {
         if (!q.jawab && q.skor) {
           const sorted = Object.keys(q.skor).sort(
             (a, b) => (q.skor?.[b] ?? 0) - (q.skor?.[a] ?? 0),
@@ -225,10 +237,30 @@ export function parseQuestions(text: string, src: string): Question[] {
           q.jawab = sorted[0];
         }
         out.push(q);
+      } else if (q.soal.trim()) {
+        const reason =
+          optCount <= 1
+            ? 'Opsi jawaban (A–E) tidak terdeteksi atau kurang dari 2'
+            : 'Kunci jawaban (Jawaban:/Skor:) tidak ditemukan';
+        const cleanPreview = q.soal
+          .replace(/<svg\b[\s\S]*?<\/svg>/gi, '[SVG]')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 90);
+        skipped.push({
+          blockNo: blockIdx + 1,
+          cat: q.cat,
+          reason,
+          preview: cleanPreview,
+        });
       }
     });
 
-  return out;
+  return { questions: out, skipped };
+}
+
+export function parseQuestions(text: string, src: string): Question[] {
+  return parseQuestionsWithReport(text, src).questions;
 }
 
 export function shuffleArray<T>(items: T[]): T[] {
@@ -325,7 +357,7 @@ export function buildPromptText(pr: PromptSettings): string {
 
   const isi: Record<Category, string> = {
     TWK: 'Nasionalisme, integritas, bela negara, empat konsensus kebangsaan (Pancasila, UUD NRI 1945, NKRI, Bhinneka Tunggal Ika), dan Bahasa Indonesia (EYD V & kalimat efektif). Sebutkan dasar hukum atau pasal di Detail bila ada.',
-    TIU: 'Verbal (silogisme, penalaran induktif sebagai pengganti analogi kata, analitis), numerik (berhitung dasar, deret angka, perbandingan kuantitatif 2-3 data, soal cerita), figural (serial gambar, analogi gambar, penalaran matriks sebagai pengganti ketidaksamaan gambar) dideskripsikan jelas dengan kata-kata. Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
+    TIU: 'Verbal (silogisme, penalaran induktif sebagai pengganti analogi kata, analitis), numerik (berhitung dasar, deret angka, perbandingan kuantitatif 2-3 data, soal cerita), dan figural (serial gambar, analogi gambar, penalaran matriks sebagai pengganti ketidaksamaan gambar). Untuk rumus matematika, gunakan simbol Unicode rapi (×, ÷, ², ³, π, √, ≤, ≥, atau pecahan seperti 7/8) atau LaTeX $...$ ringkas (web otomatis merendernya rapi). Untuk soal figural bergambar, WAJIB sertakan tag <svg> satu baris yang valid dengan width, height, viewBox, dan stroke/fill kontras tinggi (#1e293b) tanpa script/link luar: tulis "<br><svg ...>...</svg>" di akhir teks soal dan "<svg ...>...</svg>" pada setiap opsi A. sampai E. (gunakan kutip lurus ", jangan pecah baris di dalam tag <svg>). Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
     TKP: 'Situasi kerja nyata dengan semua opsi masuk akal tetapi berbeda kualitas: pelayanan publik, jejaring kerja, sosial budaya, TIK (literasi digital & keamanan data), profesionalisme, dan anti-radikalisme. Pembahasan menjelaskan mengapa urutan skornya demikian.',
     SKB:
       'Soal teknis sesuai bidang' +
@@ -407,7 +439,7 @@ export function buildPromptText(pr: PromptSettings): string {
       (k === 'TIU' || sk || all ? 'lalu Hitungan: ... (hanya untuk soal hitungan, boleh beberapa baris), ' : '') +
       'lalu Detail: ..., lalu Opsi A: ... sampai Opsi E: ... (penjelasan tiap opsi, satu opsi satu baris).',
     '5. Kunci jawaban: ' + kunci + '.',
-    '6. Di dalam Pembahasan, Hitungan, Detail, dan Opsi X, JANGAN ada baris yang diawali pola "A. " sampai "E. ", "Jawaban:", "Skor:", "Pembahasan:", "Hitungan:", "Detail:", "Opsi A:" dan sejenisnya, atau tanda "#". Gunakan kalimat biasa.',
+    '6. Di dalam Pembahasan, Hitungan, Detail, dan Opsi X, JANGAN ada baris yang diawali pola "A. " sampai "E. ", "Jawaban:", "Skor:", "Pembahasan:", "Hitungan:", "Detail:", "Opsi A:" dan sejenisnya, atau tanda "#". Gunakan kalimat biasa. Khusus soal figural TIU, kode <svg ...>...</svg> boleh dipakai dalam satu baris lurus (hindari kode warna selain #hex).',
     '7. Semua kata kunci ditulis persis seperti di atas dan diikuti titik dua.',
     '',
     'ATURAN ISI',

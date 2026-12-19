@@ -19,6 +19,8 @@ const KEYWORDS = [
   ['Skor: A=5,B=3,C=2,D=4,E=1', 'Kunci TKP (nilai 1–5 per opsi). Bisa juga dipakai untuk bobot khusus di soal lain.'],
   ['Pembahasan: / Hitungan: / Detail:', 'Penjelasan. Boleh beberapa baris. Hitungan untuk soal TIU numerik.'],
   ['Opsi A: sampai Opsi E:', 'Penjelasan tiap opsi (jebakan dan alasan skor).'],
+  ['<svg>...</svg>', 'Untuk soal figural TIU bergambar. Tulis satu baris lurus (kutip lurus ") di teks soal atau tiap opsi A–E.'],
+  ['$...$ / simbol Unicode', 'Rumus matematika (mis. \\frac{7}{8}, \\times, \\pi, x^2) otomatis dirender rapi di web.'],
 ];
 
 export function TutorialModal({

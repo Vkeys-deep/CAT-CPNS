@@ -15,6 +15,7 @@ import {
   generateResultCardBlob,
 } from '../utils/shareResultImage';
 import { QuestionExplanation } from './ExamView';
+import { RichContent } from './RichContent';
 
 interface ResultViewProps {
   exam: ExamState;
@@ -357,9 +358,9 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
                     <span>Jawabanmu: {ans || '-'}</span>
                   </div>
 
-                  <p className="mt-2 whitespace-pre-line text-base leading-relaxed font-medium text-[#0F1E36] dark:text-slate-100">
-                    {q.soal}
-                  </p>
+                  <div className="mt-2 whitespace-pre-line text-base leading-relaxed font-medium text-[#0F1E36] dark:text-slate-100">
+                    <RichContent text={q.soal} />
+                  </div>
 
                   <div className="mt-4 space-y-2">
                     {Object.keys(q.opt).map((k) => {
@@ -395,7 +396,7 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
                             {k}
                           </span>
                           <span className="flex-1 text-slate-700 dark:text-slate-200">
-                            {q.opt[k]}
+                            <RichContent text={q.opt[k]} compact />
                           </span>
                           {q.skor && (
                             <span className="font-mono text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">

@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExamView } from './components/ExamView';
 import { HistorySection } from './components/HistorySection';
+import { QuestionBankModal } from './components/QuestionBankModal';
 import { ResultView } from './components/ResultView';
 import { SettingsModal } from './components/SettingsModal';
 import { SimulationCard } from './components/SimulationCard';
@@ -35,7 +36,9 @@ import {
   getSkbInstansiList,
   getSkbQuestionsForInstansi,
   parseQuestions,
+  parseQuestionsWithReport,
   readStorage,
+  SkippedBlock,
   writeStorage,
 } from './utils/catParser';
 
@@ -125,6 +128,8 @@ export default function App() {
   const [exam, setExam] = useState<ExamState | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [skippedBlocks, setSkippedBlocks] = useState<SkippedBlock[]>([]);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialTab, setTutorialTab] = useState<'cara' | 'format' | 'prompt'>('cara');
 
@@ -293,8 +298,11 @@ export default function App() {
     setSyncMsg('Memuat bank soal...');
     try {
       const qs: Question[] = [];
+      const skipped: SkippedBlock[] = [];
       if (cfg.paste.trim()) {
-        qs.push(...parseQuestions(cfg.paste, 'Tempel'));
+        const res = parseQuestionsWithReport(cfg.paste, 'Tempel');
+        qs.push(...res.questions);
+        skipped.push(...res.skipped);
       }
       const docs = cfg.docs.filter((d) => d.url.trim());
       const apiUrl = (cfg.api || DEFAULT_API).trim();
@@ -316,16 +324,28 @@ export default function App() {
         if (!res.ok) {
           throw new Error(res.error || 'Permintaan ditolak Apps Script');
         }
-        qs.push(...parseQuestions(res.text, d.label || 'Doc'));
+        const parsed = parseQuestionsWithReport(res.text, d.label || 'Doc');
+        qs.push(...parsed.questions);
+        skipped.push(...parsed.skipped);
       }
 
       if (qs.length === 0) {
         throw new Error('Tidak ada soal valid ditemukan. Periksa format penulisan soal.');
       }
 
+      const breakdown: Record<Category, number> = { TWK: 0, TIU: 0, TKP: 0, SKB: 0 };
+      qs.forEach((q) => {
+        if (breakdown[q.cat] !== undefined) breakdown[q.cat] += 1;
+      });
+
       setBank(qs);
+      setSkippedBlocks(skipped);
       writeStorage('bank', qs);
-      setSyncMsg(`Berhasil memuat ${qs.length} soal.`);
+      setSyncMsg(
+        `Berhasil memuat ${qs.length} soal (TWK ${breakdown.TWK} · TIU ${breakdown.TIU} · TKP ${breakdown.TKP} · SKB ${breakdown.SKB})${
+          skipped.length > 0 ? ` · ${skipped.length} blok terlewat` : ''
+        }.`,
+      );
       setHomeNotice('');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Kesalahan tak diketahui';
@@ -338,64 +358,10 @@ export default function App() {
   const handleLoadDemo = () => {
     const demo = parseQuestions(DEMO_TEXT, 'Contoh');
     setBank(demo);
+    setSkippedBlocks([]);
     writeStorage('bank', demo);
-    setSyncMsg('Memakai soal contoh bawaan (3 soal).');
+    setSyncMsg('Memakai soal contoh bawaan (3 soal: TWK 1 · TIU 1 · TKP 1).');
     setHomeNotice('');
-  };
-
-  const handleLoadBundledPack = async (pack: 'skd' | 'skb') => {
-    setIsSyncing(true);
-    const isSkb = pack === 'skb';
-    const filePath = isSkb
-      ? './bank-soal/SKB_Pengadministrasi_Negara.txt'
-      : './bank-soal/SKD_Standar_Terbaru.txt';
-    const label = isSkb ? 'SKB Pengadministrasi Negara' : 'SKD Standar Terbaru';
-    setSyncMsg(`Memuat paket ${label}...`);
-
-    try {
-      const res = await fetch(filePath);
-      if (!res.ok) {
-        throw new Error(`File paket ${label} tidak ditemukan (${res.status}).`);
-      }
-      const text = await res.text();
-      const parsed = parseQuestions(text, label);
-      if (parsed.length === 0) {
-        throw new Error(`Tidak ada soal valid di paket ${label}.`);
-      }
-
-      const seen = new Set(bank.map((q) => q.soal.trim().toLowerCase()));
-      const additions = parsed.filter((q) => {
-        const norm = q.soal.trim().toLowerCase();
-        if (seen.has(norm)) return false;
-        seen.add(norm);
-        return true;
-      });
-      const addedCount = additions.length;
-      const merged = [...bank, ...additions];
-      const totalCount = merged.length;
-      setBank(merged);
-      writeStorage('bank', merged);
-
-      if (isSkb) {
-        updateCfg((prev) => ({
-          ...prev,
-          mode: 'SKB',
-          skbInstansi: 'Pengadministrasi Negara',
-        }));
-      }
-
-      const msg =
-        addedCount > 0
-          ? `Berhasil menggabungkan ${addedCount} soal ${label} (total ${totalCount} soal).`
-          : `Semua soal ${label} sudah ada di bank soal (total ${totalCount} soal).`;
-      setSyncMsg(msg);
-      setHomeNotice('');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Galat jaringan';
-      setSyncMsg(`Gagal: ${message}`);
-    } finally {
-      setIsSyncing(false);
-    }
   };
 
   const handleFetchCloudHistory = async () => {
@@ -542,6 +508,14 @@ export default function App() {
               {' · '}TIU {countsByCategory.TIU}
               {' · '}TKP {countsByCategory.TKP}
               {' · '}SKB {countsByCategory.SKB}
+              {' · '}
+              <button
+                type="button"
+                onClick={() => setBankListOpen(true)}
+                className="font-semibold text-[#1D63ED] hover:underline dark:text-blue-400 cursor-pointer"
+              >
+                Lihat Daftar
+              </button>
             </p>
 
             <h1
@@ -562,6 +536,7 @@ export default function App() {
               cfg={cfg}
               bank={bank}
               onOpenSettings={() => setSettingsOpen(true)}
+              onOpenBankList={() => setBankListOpen(true)}
             />
           </div>
 
@@ -764,19 +739,6 @@ export default function App() {
                             </option>
                           )}
                       </select>
-
-                      {!skbInstansiList.some((x) =>
-                        x.toLowerCase().includes('pengadministrasi negara'),
-                      ) && (
-                        <button
-                          type="button"
-                          disabled={isSyncing}
-                          onClick={() => handleLoadBundledPack('skb')}
-                          className="min-h-[40px] shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
-                        >
-                          {isSyncing ? 'Memuat...' : 'Muat SKB Pengadministrasi Negara'}
-                        </button>
-                      )}
                     </div>
                     <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                       Tambahkan baris <code className="font-mono">Instansi: Nama Formasi</code> di bawah <code className="font-mono">#SKB</code> pada Google Doc agar otomatis muncul di daftar ini.
@@ -1167,6 +1129,8 @@ export default function App() {
         open={settingsOpen}
         cfg={cfg}
         bankCount={bank.length}
+        countsByCategory={countsByCategory}
+        skippedCount={skippedBlocks.length}
         syncMsg={syncMsg}
         isSyncing={isSyncing}
         theme={theme}
@@ -1174,12 +1138,19 @@ export default function App() {
         onChangeCfg={updateCfg}
         onSyncBank={handleSyncBank}
         onLoadDemo={handleLoadDemo}
-        onLoadBundledPack={handleLoadBundledPack}
+        onOpenBankList={() => setBankListOpen(true)}
         onOpenTutorial={() => {
           setTutorialTab('cara');
           setTutorialOpen(true);
         }}
         onClose={() => setSettingsOpen(false)}
+      />
+
+      <QuestionBankModal
+        open={bankListOpen}
+        bank={bank}
+        skipped={skippedBlocks}
+        onClose={() => setBankListOpen(false)}
       />
 
       <TutorialModal

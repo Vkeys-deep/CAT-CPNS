@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import { CatConfig, ExamState, Question } from '../types/cat';
 import { formatMMSS, getMaxPoints, getPoints } from '../utils/catParser';
+import { RichContent } from './RichContent';
 
 interface ExamViewProps {
   exam: ExamState;
@@ -57,7 +58,7 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer?: strin
             Pembahasan
           </h4>
           <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-200">
-            {q.pembahasan}
+            <RichContent text={q.pembahasan} />
           </p>
         </div>
       )}
@@ -67,9 +68,9 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer?: strin
           <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Perhitungan
           </h4>
-          <pre className="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            {q.hitungan}
-          </pre>
+          <div className="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <RichContent text={q.hitungan} />
+          </div>
         </div>
       )}
 
@@ -79,7 +80,7 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer?: strin
             Detail Terkait
           </h4>
           <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-200">
-            {q.detail}
+            <RichContent text={q.detail} />
           </p>
         </div>
       )}
@@ -93,7 +94,8 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer?: strin
             {Object.keys(q.opt).map((k) => (
               <li key={k}>
                 <strong className="text-[#0F1E36] dark:text-white">{k}</strong>
-                {q.skor ? ` (skor ${q.skor[k] ?? 0})` : ''}: {q.note[k] || '-'}
+                {q.skor ? ` (skor ${q.skor[k] ?? 0})` : ''}:{' '}
+                <RichContent text={q.note[k] || '-'} compact />
               </li>
             ))}
           </ul>
@@ -285,7 +287,7 @@ export function ExamView({
           </div>
 
           <div className="mt-5 whitespace-pre-line text-base leading-relaxed text-[#0F1E36] sm:text-[17px] dark:text-slate-100">
-            {q.soal}
+            <RichContent text={q.soal} />
           </div>
 
           {/* Options */}
@@ -335,7 +337,7 @@ export function ExamView({
                     {k}
                   </span>
                   <span className="flex-1 text-sm leading-relaxed font-medium text-[#0F1E36] sm:text-[15px] dark:text-slate-100">
-                    {q.opt[k]}
+                    <RichContent text={q.opt[k]} compact />
                   </span>
                   {isLocked && q.skor && (
                     <span className="ml-auto shrink-0 font-mono text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">
