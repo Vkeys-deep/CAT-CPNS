@@ -32,6 +32,8 @@ import {
   getCategoriesForMode,
   getMaxPoints,
   getPoints,
+  getSkbInstansiList,
+  getSkbQuestionsForInstansi,
   parseQuestions,
   readStorage,
   writeStorage,
@@ -69,6 +71,10 @@ function loadSafeConfig(): CatConfig {
     n: { ...DEFAULT_CONFIG.n, ...(raw.n && typeof raw.n === 'object' ? raw.n : {}) },
     pg: { ...DEFAULT_CONFIG.pg, ...(raw.pg && typeof raw.pg === 'object' ? raw.pg : {}) },
     target: typeof raw.target === 'number' && !Number.isNaN(raw.target) ? raw.target : DEFAULT_CONFIG.target,
+    skbInstansi:
+      typeof raw.skbInstansi === 'string' && raw.skbInstansi.trim()
+        ? raw.skbInstansi.trim()
+        : DEFAULT_CONFIG.skbInstansi,
     api: typeof raw.api === 'string' ? raw.api : DEFAULT_CONFIG.api,
     key: typeof raw.key === 'string' ? raw.key : DEFAULT_CONFIG.key,
     docs: Array.isArray(raw.docs)
@@ -258,8 +264,12 @@ export default function App() {
       const activeCfg = overrideCfg || cfg;
       const qs = buildExamQuestions(bank, activeCfg);
       if (qs.length === 0) {
+        const modeDesc =
+          activeCfg.mode === 'SKB' && activeCfg.skbInstansi && activeCfg.skbInstansi !== 'ALL'
+            ? `SKB (${activeCfg.skbInstansi})`
+            : activeCfg.mode;
         setHomeNotice(
-          `Bank soal untuk mode ${activeCfg.mode} masih kosong. Muat soal terlebih dahulu melalui menu Bank Soal.`,
+          `Bank soal untuk mode ${modeDesc} masih kosong. Muat soal terlebih dahulu melalui menu Bank Soal.`,
         );
         return;
       }
@@ -333,6 +343,61 @@ export default function App() {
     setHomeNotice('');
   };
 
+  const handleLoadBundledPack = async (pack: 'skd' | 'skb') => {
+    setIsSyncing(true);
+    const isSkb = pack === 'skb';
+    const filePath = isSkb
+      ? './bank-soal/SKB_Pengadministrasi_Negara.txt'
+      : './bank-soal/SKD_Standar_Terbaru.txt';
+    const label = isSkb ? 'SKB Pengadministrasi Negara' : 'SKD Standar Terbaru';
+    setSyncMsg(`Memuat paket ${label}...`);
+
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) {
+        throw new Error(`File paket ${label} tidak ditemukan (${res.status}).`);
+      }
+      const text = await res.text();
+      const parsed = parseQuestions(text, label);
+      if (parsed.length === 0) {
+        throw new Error(`Tidak ada soal valid di paket ${label}.`);
+      }
+
+      const seen = new Set(bank.map((q) => q.soal.trim().toLowerCase()));
+      const additions = parsed.filter((q) => {
+        const norm = q.soal.trim().toLowerCase();
+        if (seen.has(norm)) return false;
+        seen.add(norm);
+        return true;
+      });
+      const addedCount = additions.length;
+      const merged = [...bank, ...additions];
+      const totalCount = merged.length;
+      setBank(merged);
+      writeStorage('bank', merged);
+
+      if (isSkb) {
+        updateCfg((prev) => ({
+          ...prev,
+          mode: 'SKB',
+          skbInstansi: 'Pengadministrasi Negara',
+        }));
+      }
+
+      const msg =
+        addedCount > 0
+          ? `Berhasil menggabungkan ${addedCount} soal ${label} (total ${totalCount} soal).`
+          : `Semua soal ${label} sudah ada di bank soal (total ${totalCount} soal).`;
+      setSyncMsg(msg);
+      setHomeNotice('');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Galat jaringan';
+      setSyncMsg(`Gagal: ${message}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const handleFetchCloudHistory = async () => {
     const apiUrl = (cfg.api || DEFAULT_API).trim();
     const apiKey = (cfg.key || '').trim();
@@ -386,6 +451,13 @@ export default function App() {
     });
     return map;
   }, [bank]);
+
+  const skbInstansiList = useMemo(() => getSkbInstansiList(bank), [bank]);
+
+  const skbFilteredCount = useMemo(
+    () => getSkbQuestionsForInstansi(bank, cfg.skbInstansi).length,
+    [bank, cfg.skbInstansi],
+  );
 
   const navigateToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -621,7 +693,7 @@ export default function App() {
                   </button>
                 </div>
 
-                {!isSkbGroup && (
+                {!isSkbGroup ? (
                   <div className="mt-2.5 flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
                     {(
                       [
@@ -646,6 +718,69 @@ export default function App() {
                         {label}
                       </button>
                     ))}
+                  </div>
+                ) : (
+                  <div className="mt-3 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="cfg-skb-instansi"
+                        className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >
+                        Pilih Instansi / Formasi SKB
+                      </label>
+                      <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                        {skbFilteredCount} soal tersedia
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <select
+                        id="cfg-skb-instansi"
+                        value={cfg.skbInstansi}
+                        onChange={(e) =>
+                          updateCfg((prev) => ({
+                            ...prev,
+                            skbInstansi: e.target.value,
+                          }))
+                        }
+                        className="min-h-[40px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0F1E36] focus:border-[#1D63ED] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      >
+                        <option value="ALL">
+                          Semua Instansi / Formasi ({countsByCategory.SKB} soal)
+                        </option>
+                        {skbInstansiList.map((inst) => {
+                          const cnt = getSkbQuestionsForInstansi(bank, inst).length;
+                          return (
+                            <option key={inst} value={inst}>
+                              {inst} ({cnt} soal)
+                            </option>
+                          );
+                        })}
+                        {cfg.skbInstansi !== 'ALL' &&
+                          !skbInstansiList.some(
+                            (x) => x.toLowerCase() === cfg.skbInstansi.toLowerCase(),
+                          ) && (
+                            <option value={cfg.skbInstansi}>
+                              {cfg.skbInstansi} (0 soal)
+                            </option>
+                          )}
+                      </select>
+
+                      {!skbInstansiList.some((x) =>
+                        x.toLowerCase().includes('pengadministrasi negara'),
+                      ) && (
+                        <button
+                          type="button"
+                          disabled={isSyncing}
+                          onClick={() => handleLoadBundledPack('skb')}
+                          className="min-h-[40px] shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                        >
+                          {isSyncing ? 'Memuat...' : 'Muat SKB Pengadministrasi Negara'}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      Tambahkan baris <code className="font-mono">Instansi: Nama Formasi</code> di bawah <code className="font-mono">#SKB</code> pada Google Doc agar otomatis muncul di daftar ini.
+                    </p>
                   </div>
                 )}
               </div>
@@ -766,7 +901,8 @@ export default function App() {
                             </span>
                           </div>
                           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-                            Skor maks {countVal * 5} · Bank tersedia {countsByCategory[cat]}
+                            Skor maks {countVal * 5} · Bank tersedia{' '}
+                            {cat === 'SKB' ? skbFilteredCount : countsByCategory[cat]}
                           </span>
                         </div>
 
@@ -1038,6 +1174,7 @@ export default function App() {
         onChangeCfg={updateCfg}
         onSyncBank={handleSyncBank}
         onLoadDemo={handleLoadDemo}
+        onLoadBundledPack={handleLoadBundledPack}
         onOpenTutorial={() => {
           setTutorialTab('cara');
           setTutorialOpen(true);

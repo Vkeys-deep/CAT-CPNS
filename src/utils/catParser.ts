@@ -19,6 +19,7 @@ export const DEFAULT_CONFIG: CatConfig = {
   n: { TWK: 30, TIU: 35, TKP: 45, SKB: 90 },
   pg: { TWK: 65, TIU: 80, TKP: 166, SKB: 0 },
   target: 400,
+  skbInstansi: 'ALL',
   api: '',
   key: '',
   docs: [],
@@ -167,6 +168,10 @@ export function parseQuestions(text: string, src: string): Question[] {
           }
           return;
         }
+        if ((m = l.match(/^(?:Instansi|Formasi)\s*[:=]\s*(.+)/i))) {
+          q.instansi = m[1].trim();
+          return;
+        }
         if ((m = l.match(/^Opsi\s*([A-E])\s*[:=]\s*(.*)/i))) {
           const letter = m[1].toUpperCase();
           field = 'n' + letter;
@@ -254,10 +259,36 @@ export function getCategoriesForMode(mode: ExamMode): Category[] {
   return mode === 'SKD' ? ['TWK', 'TIU', 'TKP'] : [mode];
 }
 
+export function getSkbInstansiList(bank: Question[]): string[] {
+  const seen = new Set<string>();
+  bank.forEach((q) => {
+    if (q.cat === 'SKB') {
+      const label = (q.instansi || q.src || '').trim();
+      if (label) seen.add(label);
+    }
+  });
+  return Array.from(seen).sort((a, b) => a.localeCompare(b, 'id-ID'));
+}
+
+export function getSkbQuestionsForInstansi(
+  bank: Question[],
+  skbInstansi: string,
+): Question[] {
+  return bank.filter((q) => {
+    if (q.cat !== 'SKB') return false;
+    if (!skbInstansi || skbInstansi === 'ALL') return true;
+    const label = (q.instansi || q.src || '').trim();
+    return label.toLowerCase() === skbInstansi.trim().toLowerCase();
+  });
+}
+
 export function buildExamQuestions(bank: Question[], cfg: CatConfig): Question[] {
   const cats = getCategoriesForMode(cfg.mode);
   const parts = cats.map((cat) => {
-    let items = bank.filter((q) => q.cat === cat);
+    let items =
+      cat === 'SKB'
+        ? getSkbQuestionsForInstansi(bank, cfg.skbInstansi)
+        : bank.filter((q) => q.cat === cat);
     if (cfg.order !== 'bank') {
       items = shuffleArray(items);
     }
@@ -293,13 +324,15 @@ export function buildPromptText(pr: PromptSettings): string {
       : 'Jawaban: X (satu huruf A-E)';
 
   const isi: Record<Category, string> = {
-    TWK: 'Pilar negara (Pancasila, UUD 1945, Bhinneka Tunggal Ika, NKRI), nasionalisme, integritas, bela negara, bahasa Indonesia, pilar sosial budaya, TIK. Sebutkan dasar hukum atau pasal di Detail bila ada.',
-    TIU: 'Verbal (sinonim, antonim, analogi, silogisme, analitis), numerik (deret, aritmetika, perbandingan, persen, jarak-waktu, aljabar), figural dideskripsikan dengan kata-kata. Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
-    TKP: 'Situasi kerja nyata dengan semua opsi masuk akal tetapi berbeda kualitas: pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, anti-radikalisme. Pembahasan menjelaskan mengapa urutan skornya demikian.',
+    TWK: 'Nasionalisme, integritas, bela negara, empat konsensus kebangsaan (Pancasila, UUD NRI 1945, NKRI, Bhinneka Tunggal Ika), dan Bahasa Indonesia (EYD V & kalimat efektif). Sebutkan dasar hukum atau pasal di Detail bila ada.',
+    TIU: 'Verbal (silogisme, penalaran induktif sebagai pengganti analogi kata, analitis), numerik (berhitung dasar, deret angka, perbandingan kuantitatif 2-3 data, soal cerita), figural (serial gambar, analogi gambar, penalaran matriks sebagai pengganti ketidaksamaan gambar) dideskripsikan jelas dengan kata-kata. Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
+    TKP: 'Situasi kerja nyata dengan semua opsi masuk akal tetapi berbeda kualitas: pelayanan publik, jejaring kerja, sosial budaya, TIK (literasi digital & keamanan data), profesionalisme, dan anti-radikalisme. Pembahasan menjelaskan mengapa urutan skornya demikian.',
     SKB:
       'Soal teknis sesuai bidang' +
-      (bid ? ' ' + bid : '') +
-      ': konsep, regulasi, studi kasus, dan perhitungan bila relevan. Sebutkan regulasi atau rujukan di Detail bila ada.',
+      (bid ? ' ' + bid : ' Pengadministrasi Negara / Perkantoran') +
+      ': tata naskah dinas, kearsipan (UU 43/2009, JRA, SRIKANDI), otomasi perkantoran (Word/Excel/email BCC), administrasi kepegawaian (UU 20/2023 & PP 94/2021), keuangan dasar/bea meterai, BMN, dan pelayanan publik (UU 25/2009). Cantumkan baris "Instansi: ' +
+      (bid || 'Pengadministrasi Negara') +
+      '" tepat di bawah #SKB agar dropdown instansi di web otomatis mengenalinya.',
   };
 
   const ex = k === 'TKP' ? 'Skor: A=5,B=3,C=2,D=4,E=1' : 'Jawaban: C';
@@ -331,7 +364,9 @@ export function buildPromptText(pr: PromptSettings): string {
         'Skor: A=5,B=3,C=2,D=4,E=1',
         ...exNote,
       ]
-    : ['#' + k, 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)'];
+    : sk
+      ? ['#' + k, 'Instansi: ' + (bid || 'Pengadministrasi Negara'), 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)']
+      : ['#' + k, 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)'];
 
   return [
     'Kamu adalah penyusun soal profesional untuk seleksi CPNS Indonesia (' +

@@ -16,6 +16,7 @@ export interface Question {
   pembahasan?: string;
   hitungan?: string;
   detail?: string;
+  instansi?: string;
   src: string;
 }
 
@@ -32,6 +33,7 @@ export interface CatConfig {
   n: Record<Category, number>;
   pg: Record<Category, number>;
   target: number;
+  skbInstansi: string;
   api: string;
   key: string;
   docs: DocLink[];

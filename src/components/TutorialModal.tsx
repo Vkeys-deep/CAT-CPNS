@@ -11,6 +11,7 @@ interface TutorialModalProps {
 
 const KEYWORDS = [
   ['#TWK #TIU #TKP #SKB', 'Penanda kategori. Berlaku sampai penanda berikutnya. Judul tab Doc dengan nama yang sama juga dikenali.'],
+  ['Instansi: Nama Formasi', 'Opsional untuk #SKB agar dropdown pilih instansi/formasi di web otomatis mengelompokkan soalnya.'],
   ['---', 'Pemisah antar soal, ditulis sendirian di satu baris.'],
   ['Teks soal', 'Baris sebelum "A.". Boleh beberapa baris, tanpa nomor.'],
   ['A. sampai E.', 'Lima opsi, tiap opsi diawali huruf, titik, dan spasi.'],

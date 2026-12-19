@@ -1,6 +1,10 @@
 import { AlertTriangle, CheckCircle2, Clock, Layers } from 'lucide-react';
 import { CatConfig, Category, Question } from '../types/cat';
-import { formatMMSS, getCategoriesForMode } from '../utils/catParser';
+import {
+  formatMMSS,
+  getCategoriesForMode,
+  getSkbQuestionsForInstansi,
+} from '../utils/catParser';
 
 interface SimulationCardProps {
   cfg: CatConfig;
@@ -41,7 +45,10 @@ const CAT_STYLES: Record<
 export function SimulationCard({ cfg, bank, onOpenSettings }: SimulationCardProps) {
   const activeCats = getCategoriesForMode(cfg.mode);
 
-  const countInBank = (c: Category) => bank.filter((q) => q.cat === c).length;
+  const countInBank = (c: Category) =>
+    c === 'SKB'
+      ? getSkbQuestionsForInstansi(bank, cfg.skbInstansi).length
+      : bank.filter((q) => q.cat === c).length;
 
   const targetTotalQuestions = activeCats.reduce((acc, c) => acc + (cfg.n[c] || 0), 0);
   const actualPlayableQuestions = activeCats.reduce(
@@ -57,7 +64,9 @@ export function SimulationCard({ cfg, bank, onOpenSettings }: SimulationCardProp
     cfg.mode === 'SKD'
       ? 'Try Out SKD Lengkap'
       : cfg.mode === 'SKB'
-        ? 'Try Out SKB Formasi'
+        ? cfg.skbInstansi && cfg.skbInstansi !== 'ALL'
+          ? `SKB · ${cfg.skbInstansi}`
+          : 'Try Out SKB (Semua Formasi)'
         : `Latihan Fokus ${cfg.mode}`;
 
   const orderLabel =
