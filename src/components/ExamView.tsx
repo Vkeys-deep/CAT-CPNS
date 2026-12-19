@@ -144,7 +144,7 @@ export function ExamView({
   }, [cfg.validate, confirmOpen, exam.ans, exam.i, onPickAnswer, onSelectQuestion, q.opt, total]);
 
   return (
-    <div className="min-h-screen bg-[#F6F9FC] dark:bg-[#0B1120]">
+    <div className="min-h-screen overflow-x-clip bg-[#F6F9FC] dark:bg-[#0B1120]">
       {/* Compact Sticky Exam Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -194,7 +194,7 @@ export function ExamView({
       {/* Main Two-Zone CAT Layout */}
       <main className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
         {/* Question Matrix Sidebar */}
-        <aside className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3 dark:border-slate-800 dark:bg-slate-900">
+        <aside className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-sm font-bold text-[#0F1E36] dark:text-white">
               Navigasi Nomor
@@ -258,7 +258,7 @@ export function ExamView({
         </aside>
 
         {/* Active Question Stage */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-8 xl:col-span-9 dark:border-slate-800 dark:bg-slate-900">
+        <section className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-8 xl:col-span-9 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
             <div className="flex items-center gap-2 text-sm">
               <span className="font-display text-lg font-bold tabular-nums text-[#0F1E36] dark:text-white">

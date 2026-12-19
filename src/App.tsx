@@ -29,6 +29,7 @@ import {
   buildExamQuestions,
   DEFAULT_API,
   DEFAULT_CONFIG,
+  DEFAULT_TARGETS,
   DEMO_TEXT,
   getCategoriesForMode,
   getMaxPoints,
@@ -73,7 +74,11 @@ function loadSafeConfig(): CatConfig {
     durs: { ...DEFAULT_CONFIG.durs, ...(raw.durs && typeof raw.durs === 'object' ? raw.durs : {}) },
     n: { ...DEFAULT_CONFIG.n, ...(raw.n && typeof raw.n === 'object' ? raw.n : {}) },
     pg: { ...DEFAULT_CONFIG.pg, ...(raw.pg && typeof raw.pg === 'object' ? raw.pg : {}) },
-    target: typeof raw.target === 'number' && !Number.isNaN(raw.target) ? raw.target : DEFAULT_CONFIG.target,
+    target: typeof raw.target === 'number' && !Number.isNaN(raw.target) ? raw.target : DEFAULT_TARGETS[mode],
+    targets: {
+      ...DEFAULT_TARGETS,
+      ...(raw.targets && typeof raw.targets === 'object' ? raw.targets : {}),
+    },
     skbInstansi:
       typeof raw.skbInstansi === 'string' && raw.skbInstansi.trim()
         ? raw.skbInstansi.trim()
@@ -484,8 +489,20 @@ export default function App() {
   const maxPossibleTotal = totalTargetQuestions * 5;
   const durationMax = Math.max(180, cfg.durs[cfg.mode] || 100);
   const durationPct = Math.min(100, ((cfg.durs[cfg.mode] || 1) / durationMax) * 100);
-  const targetMax = Math.max(550, maxPossibleTotal);
+  const targetMax = Math.max(5, maxPossibleTotal, cfg.target || 0);
   const targetPct = Math.min(100, ((cfg.target || 0) / targetMax) * 100);
+
+  const switchMode = (nextMode: ExamMode) => {
+    updateCfg((prev) => {
+      const savedTargets = { ...DEFAULT_TARGETS, ...(prev.targets || {}) };
+      return {
+        ...prev,
+        mode: nextMode,
+        target: savedTargets[nextMode] ?? DEFAULT_TARGETS[nextMode],
+        targets: savedTargets,
+      };
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[#F6F9FC] text-[#0F1E36] dark:bg-[#0B1120] dark:text-slate-100">
@@ -602,6 +619,7 @@ export default function App() {
                   onClick={() => {
                     updateCfg((prev) => ({
                       ...DEFAULT_CONFIG,
+                      targets: { ...DEFAULT_TARGETS },
                       api: prev.api,
                       key: prev.key,
                       docs: prev.docs,
@@ -636,12 +654,7 @@ export default function App() {
                 <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      updateCfg((prev) => ({
-                        ...prev,
-                        mode: prev.mode === 'SKB' ? 'SKD' : prev.mode,
-                      }))
-                    }
+                    onClick={() => switchMode(cfg.mode === 'SKB' ? 'SKD' : cfg.mode)}
                     className={`rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                       !isSkbGroup
                         ? 'border-[#1D63ED] bg-[#1D63ED]/6 text-[#0F1E36] dark:border-blue-500 dark:bg-blue-500/15 dark:text-white'
@@ -656,12 +669,7 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      updateCfg((prev) => ({
-                        ...prev,
-                        mode: 'SKB',
-                      }))
-                    }
+                    onClick={() => switchMode('SKB')}
                     className={`rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                       isSkbGroup
                         ? 'border-[#1D63ED] bg-[#1D63ED]/6 text-[#0F1E36] dark:border-blue-500 dark:bg-blue-500/15 dark:text-white'
@@ -670,7 +678,7 @@ export default function App() {
                   >
                     <span className="block font-display text-base font-bold">SKB</span>
                     <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-                      Bidang Formasi
+                      Jabatan / Formasi
                     </span>
                   </button>
                 </div>
@@ -688,9 +696,7 @@ export default function App() {
                       <button
                         key={modeKey}
                         type="button"
-                        onClick={() =>
-                          updateCfg((prev) => ({ ...prev, mode: modeKey }))
-                        }
+                        onClick={() => switchMode(modeKey)}
                         className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           cfg.mode === modeKey
                             ? 'bg-white text-[#0F1E36] shadow-xs dark:bg-slate-700 dark:text-white'
@@ -708,7 +714,7 @@ export default function App() {
                         htmlFor="cfg-skb-instansi"
                         className="text-xs font-semibold text-slate-700 dark:text-slate-200"
                       >
-                        Pilih Instansi / Formasi SKB
+                        Pilih Jabatan / Formasi SKB
                       </label>
                       <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
                         {skbFilteredCount} soal tersedia
@@ -727,7 +733,7 @@ export default function App() {
                         className="min-h-[40px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0F1E36] focus:border-[#1D63ED] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                       >
                         <option value="ALL">
-                          Semua Instansi / Formasi ({countsByCategory.SKB} soal)
+                          Semua Jabatan / Formasi ({countsByCategory.SKB} soal)
                         </option>
                         {skbInstansiList.map((inst) => {
                           const cnt = getSkbQuestionsForInstansi(bank, inst).length;
@@ -748,7 +754,7 @@ export default function App() {
                       </select>
                     </div>
                     <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                      Tambahkan baris <code className="font-mono">Instansi: Nama Formasi</code> di bawah <code className="font-mono">#SKB</code> pada Google Doc agar otomatis muncul di daftar ini.
+                      Tambahkan baris <code className="font-mono">Jabatan: Nama</code> atau <code className="font-mono">Formasi: Nama</code> di bawah <code className="font-mono">#SKB</code> pada Google Doc agar otomatis muncul di daftar ini.
                     </p>
                   </div>
                 )}
@@ -976,6 +982,11 @@ export default function App() {
                             </div>
                           </div>
                         </div>
+                        {cat === 'SKB' && (
+                          <p className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            Standar BKN: SKB CAT umumnya <strong className="font-semibold">tanpa PG nasional</strong> (peringkat murni, 100 soal / 90 menit untuk teori atau 80 soal untuk dominan hitungan). Bobot nilai akhir: <strong className="font-semibold">60% SKB + 40% SKD</strong>.
+                          </p>
+                        )}
                       </div>
                     );
                   })}
@@ -1057,12 +1068,18 @@ export default function App() {
                       max={targetMax}
                       step={5}
                       value={cfg.target}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const nextTarget = Math.max(0, Number(e.target.value));
                         updateCfg((prev) => ({
                           ...prev,
-                          target: Math.max(0, Number(e.target.value)),
-                        }))
-                      }
+                          target: nextTarget,
+                          targets: {
+                            ...DEFAULT_TARGETS,
+                            ...(prev.targets || {}),
+                            [prev.mode]: nextTarget,
+                          },
+                        }));
+                      }}
                       className="cat-slider w-full"
                       style={{
                         background: `linear-gradient(to right, #1D63ED ${targetPct}%, rgba(148,163,184,0.28) ${targetPct}%)`,
@@ -1073,15 +1090,24 @@ export default function App() {
                       aria-label="Target skor akhir"
                       min={0}
                       value={cfg.target}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const nextTarget = Math.max(0, Number(e.target.value) || 0);
                         updateCfg((prev) => ({
                           ...prev,
-                          target: Math.max(0, Number(e.target.value) || 0),
-                        }))
-                      }
+                          target: nextTarget,
+                          targets: {
+                            ...DEFAULT_TARGETS,
+                            ...(prev.targets || {}),
+                            [prev.mode]: nextTarget,
+                          },
+                        }));
+                      }}
                       className="w-20 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-center font-display text-sm font-bold tabular-nums text-[#0F1E36] focus:border-[#1D63ED] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     />
                   </div>
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Tersimpan terpisah untuk mode <strong className="font-semibold">{cfg.mode}</strong> (skor maks {maxPossibleTotal}).
+                  </p>
                 </div>
               </div>
             </div>

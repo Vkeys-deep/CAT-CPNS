@@ -11,14 +11,23 @@ export const DEFAULT_API =
 
 export const VIDEO_URL = '';
 
+export const DEFAULT_TARGETS: Record<ExamMode, number> = {
+  SKD: 400,
+  TWK: 105,
+  TIU: 125,
+  TKP: 185,
+  SKB: 350,
+};
+
 export const DEFAULT_CONFIG: CatConfig = {
   mode: 'SKD',
   order: 'cat',
   validate: 'end',
   durs: { SKD: 100, TWK: 27, TIU: 32, TKP: 41, SKB: 90 },
-  n: { TWK: 30, TIU: 35, TKP: 45, SKB: 90 },
+  n: { TWK: 30, TIU: 35, TKP: 45, SKB: 100 },
   pg: { TWK: 65, TIU: 80, TKP: 166, SKB: 0 },
   target: 400,
+  targets: { ...DEFAULT_TARGETS },
   skbInstansi: 'ALL',
   api: '',
   key: '',
@@ -179,7 +188,7 @@ export function parseQuestionsWithReport(
           }
           return;
         }
-        if ((m = l.match(/^(?:Instansi|Formasi)\s*[:=]\s*(.+)/i))) {
+        if ((m = l.match(/^(?:Jabatan|Formasi|Instansi)\s*[:=]\s*(.+)/i))) {
           q.instansi = m[1].trim();
           return;
         }
@@ -360,11 +369,11 @@ export function buildPromptText(pr: PromptSettings): string {
     TIU: 'Verbal (silogisme, penalaran induktif sebagai pengganti analogi kata, analitis), numerik (berhitung dasar, deret angka, perbandingan kuantitatif 2-3 data, soal cerita), dan figural (serial gambar, analogi gambar, penalaran matriks sebagai pengganti ketidaksamaan gambar). Untuk rumus matematika, gunakan simbol Unicode rapi (×, ÷, ², ³, π, √, ≤, ≥, atau pecahan seperti 7/8) atau LaTeX $...$ ringkas (web otomatis merendernya rapi). Untuk soal figural bergambar, WAJIB sertakan tag <svg> satu baris yang valid dengan width, height, viewBox, dan stroke/fill kontras tinggi (#1e293b) tanpa script/link luar: tulis "<br><svg ...>...</svg>" di akhir teks soal dan "<svg ...>...</svg>" pada setiap opsi A. sampai E. (gunakan kutip lurus ", jangan pecah baris di dalam tag <svg>). Untuk soal hitungan, Hitungan wajib langkah demi langkah.',
     TKP: 'Situasi kerja nyata dengan semua opsi masuk akal tetapi berbeda kualitas: pelayanan publik, jejaring kerja, sosial budaya, TIK (literasi digital & keamanan data), profesionalisme, dan anti-radikalisme. Pembahasan menjelaskan mengapa urutan skornya demikian.',
     SKB:
-      'Soal teknis sesuai bidang' +
-      (bid ? ' ' + bid : ' Pengadministrasi Negara / Perkantoran') +
-      ': tata naskah dinas, kearsipan (UU 43/2009, JRA, SRIKANDI), otomasi perkantoran (Word/Excel/email BCC), administrasi kepegawaian (UU 20/2023 & PP 94/2021), keuangan dasar/bea meterai, BMN, dan pelayanan publik (UU 25/2009). Cantumkan baris "Instansi: ' +
-      (bid || 'Pengadministrasi Negara') +
-      '" tepat di bawah #SKB agar dropdown instansi di web otomatis mengenalinya.',
+      'Soal teknis sesuai jabatan/formasi' +
+      (bid ? ' ' + bid : ' Pengadministrasi Perkantoran') +
+      ': tata naskah dinas, kearsipan (UU 43/2009, JRA, SRIKANDI), otomasi perkantoran (Word/Excel/email BCC), administrasi kepegawaian (UU 20/2023 & PP 94/2021), keuangan dasar/bea meterai, BMN, dan pelayanan publik (UU 25/2009). Cantumkan baris "Jabatan: ' +
+      (bid || 'Pengadministrasi Perkantoran') +
+      '" tepat di bawah #SKB agar dropdown jabatan/formasi di web otomatis mengenalinya.',
   };
 
   const ex = k === 'TKP' ? 'Skor: A=5,B=3,C=2,D=4,E=1' : 'Jawaban: C';
@@ -397,7 +406,7 @@ export function buildPromptText(pr: PromptSettings): string {
         ...exNote,
       ]
     : sk
-      ? ['#' + k, 'Instansi: ' + (bid || 'Pengadministrasi Negara'), 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)']
+      ? ['#' + k, 'Jabatan: ' + (bid || 'Pengadministrasi Perkantoran'), 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)']
       : ['#' + k, 'Teks soal ...', ...exOpts, ex, ...exNote, '---', '(soal berikutnya dengan bentuk yang sama)'];
 
   return [

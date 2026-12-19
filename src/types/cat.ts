@@ -33,6 +33,7 @@ export interface CatConfig {
   n: Record<Category, number>;
   pg: Record<Category, number>;
   target: number;
+  targets?: Record<ExamMode, number>;
   skbInstansi: string;
   api: string;
   key: string;

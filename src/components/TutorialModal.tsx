@@ -11,7 +11,7 @@ interface TutorialModalProps {
 
 const KEYWORDS = [
   ['#TWK #TIU #TKP #SKB', 'Penanda kategori. Berlaku sampai penanda berikutnya. Judul tab Doc dengan nama yang sama juga dikenali.'],
-  ['Instansi: Nama Formasi', 'Opsional untuk #SKB agar dropdown pilih instansi/formasi di web otomatis mengelompokkan soalnya.'],
+  ['Jabatan: / Formasi:', 'Opsional untuk #SKB agar dropdown pilih jabatan/formasi di web otomatis mengelompokkan soalnya.'],
   ['---', 'Pemisah antar soal, ditulis sendirian di satu baris.'],
   ['Teks soal', 'Baris sebelum "A.". Boleh beberapa baris, tanpa nomor.'],
   ['A. sampai E.', 'Lima opsi, tiap opsi diawali huruf, titik, dan spasi.'],
@@ -286,12 +286,12 @@ export function TutorialModal({
             {promptCfg.k === 'SKB' && (
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  Bidang atau formasi
+                  Nama jabatan / formasi
                 </label>
                 <input
                   type="text"
                   value={promptCfg.bid}
-                  placeholder="Contoh: Analis Kebijakan / Guru Matematika"
+                  placeholder="Contoh: Pengadministrasi Perkantoran / Analis Kebijakan"
                   onChange={(e) =>
                     setPromptCfg((p) => ({ ...p, bid: e.target.value }))
                   }

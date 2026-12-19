@@ -66,7 +66,7 @@ export function SimulationCard({ cfg, bank, onOpenSettings }: SimulationCardProp
       : cfg.mode === 'SKB'
         ? cfg.skbInstansi && cfg.skbInstansi !== 'ALL'
           ? `SKB · ${cfg.skbInstansi}`
-          : 'Try Out SKB (Semua Formasi)'
+          : 'Try Out SKB (Semua Jabatan / Formasi)'
         : `Latihan Fokus ${cfg.mode}`;
 
   const orderLabel =
