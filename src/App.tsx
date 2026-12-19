@@ -6,6 +6,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CreatorCredit } from './components/CreatorCredit';
 import { ExamView } from './components/ExamView';
 import { HistorySection } from './components/HistorySection';
 import { QuestionBankModal } from './components/QuestionBankModal';
@@ -519,6 +520,7 @@ export default function App() {
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           {/* Compact Hero Title */}
           <div className="text-center">
+            <CreatorCredit className="mb-2.5 justify-center" />
             <h1
               className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E36] sm:text-4xl dark:text-white"
               style={{ textWrap: 'balance' }}
@@ -1134,7 +1136,13 @@ export default function App() {
       {/* Clean Minimal Footer */}
       <footer className="border-t border-slate-200/80 bg-white py-6 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
-          <span>Simulasi CAT CPNS · Latihan TWK, TIU, TKP &amp; SKB</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span>Simulasi CAT CPNS · Latihan TWK, TIU, TKP &amp; SKB</span>
+            <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">
+              ·
+            </span>
+            <CreatorCredit />
+          </div>
           <div className="flex items-center gap-5">
             <button
               type="button"

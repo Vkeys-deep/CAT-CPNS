@@ -14,6 +14,7 @@ import {
   buildResultShareText,
   generateResultCardBlob,
 } from '../utils/shareResultImage';
+import { CreatorCredit } from './CreatorCredit';
 import { QuestionExplanation } from './ExamView';
 import { RichContent } from './RichContent';
 
@@ -24,6 +25,10 @@ interface ResultViewProps {
   onRetry: () => void;
 }
 
+const BADGE_LULUS = './assets/aistudio/Lencana_Lulus_Passing_Grade_34e6c720.png';
+const BADGE_TARGET = './assets/aistudio/Lencana_Target_Skor_Tercapai_80f4b077.png';
+const STAMP_TRYOUT = './assets/aistudio/Stempel_TRYOUT_49008da0.png';
+
 export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) {
   const [filter, setFilter] = useState<ReviewFilter>('all');
   const [shareMsg, setShareMsg] = useState('');
@@ -33,6 +38,11 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
   const skor = exam.skor ?? 0;
   const maks = exam.maks ?? 0;
   const lulus = Boolean(exam.lulus);
+  const hasPassingGrade = Object.keys(R).some(
+    (cat) => (cfg.pg[cat as keyof typeof cfg.pg] || 0) > 0,
+  );
+  const showLulusBadge = hasPassingGrade && lulus;
+  const showTargetBadge = cfg.target > 0 && skor >= cfg.target;
   const usedSeconds = cfg.durs[cfg.mode] * 60 - Math.max(exam.t, 0);
 
   const filteredQuestions = exam.qs
@@ -169,31 +179,70 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
         )}
 
         {/* Hero Score Summary */}
-        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#14377D] via-[#1D54C4] to-[#2371E8] p-7 text-white shadow-sm sm:p-9">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#14377D] via-[#1D54C4] to-[#2371E8] p-6 text-white shadow-sm sm:p-8 lg:p-9">
+          {/* Subtle decorative stamp watermark on small/tablet screens */}
+          <img
+            src={STAMP_TRYOUT}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 h-16 w-16 -rotate-12 select-none object-contain opacity-[0.16] lg:hidden"
+          />
+
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold tracking-wider text-blue-100/90 uppercase">
                 Skor Akhir Simulasi
               </p>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-extrabold tabular-nums sm:text-6xl">
-                  {skor}
-                </span>
-                <span className="text-lg font-medium text-blue-100 tabular-nums">
-                  / {maks}
-                </span>
+
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-5xl font-extrabold tabular-nums sm:text-6xl">
+                    {skor}
+                  </span>
+                  <span className="text-lg font-medium text-blue-100 tabular-nums">
+                    / {maks}
+                  </span>
+                </div>
+
+                {(showLulusBadge || showTargetBadge) && (
+                  <div className="flex items-center gap-2.5">
+                    {showLulusBadge && (
+                      <img
+                        src={BADGE_LULUS}
+                        alt="Lulus Passing Grade"
+                        title="Lulus Passing Grade"
+                        className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(8,26,68,0.35)] transition-transform duration-200 hover:scale-105 sm:h-16 sm:w-16"
+                      />
+                    )}
+                    {showTargetBadge && (
+                      <img
+                        src={BADGE_TARGET}
+                        alt="Target Skor Tercapai"
+                        title="Target Skor Tercapai"
+                        className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(8,26,68,0.35)] transition-transform duration-200 hover:scale-105 sm:h-16 sm:w-16"
+                      />
+                    )}
+                  </div>
+                )}
               </div>
+
               {cfg.target > 0 && (
-                <p className="mt-2 text-sm text-blue-100 tabular-nums">
+                <p className="mt-2.5 text-sm text-blue-100 tabular-nums">
                   Target skor {cfg.target}:{' '}
                   {skor >= cfg.target
                     ? 'Tercapai'
                     : `Kurang ${cfg.target - skor} poin`}
                 </p>
               )}
+
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-3.5 py-2 text-sm font-bold backdrop-blur-xs">
-                  {lulus ? (
+                  {!hasPassingGrade ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-blue-200" />
+                      <span>Selesai · Sistem Peringkat</span>
+                    </>
+                  ) : lulus ? (
                     <>
                       <CheckCircle2 className="h-4 w-4 text-emerald-300" />
                       <span>Lulus Passing Grade</span>
@@ -218,22 +267,36 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {Object.entries(R).map(([cat, r]) => (
-                <div
-                  key={cat}
-                  className="rounded-xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-xs"
-                >
-                  <p className="text-xs font-semibold text-blue-100">{cat}</p>
-                  <p className="mt-1 font-display text-2xl font-bold tabular-nums">
-                    {r.s}
-                  </p>
-                  <p className="text-xs text-blue-100/80 tabular-nums">
-                    dari {r.m}
-                  </p>
-                </div>
-              ))}
+            <div className="flex items-center gap-5 lg:shrink-0">
+              {/* Balanced decorative stamp between score and breakdown tiles on desktop */}
+              <img
+                src={STAMP_TRYOUT}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none hidden h-[92px] w-[92px] shrink-0 -rotate-12 select-none object-contain opacity-[0.22] lg:block"
+              />
+
+              <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:grid-cols-3">
+                {Object.entries(R).map(([cat, r]) => (
+                  <div
+                    key={cat}
+                    className="min-w-[100px] rounded-xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-xs"
+                  >
+                    <p className="text-xs font-semibold text-blue-100">{cat}</p>
+                    <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                      {r.s}
+                    </p>
+                    <p className="text-xs text-blue-100/80 tabular-nums">
+                      dari {r.m}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
+          </div>
+
+          <div className="relative mt-6 flex justify-end border-t border-white/15 pt-3.5">
+            <CreatorCredit variant="onBlue" />
           </div>
         </section>
 
@@ -284,25 +347,31 @@ export function ResultView({ exam, cfg, onBackHome, onRetry }: ResultViewProps) 
                         {r.b} / {r.n} soal
                       </td>
                       <td className="py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                            passed
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-rose-600 dark:text-rose-400'
-                          }`}
-                        >
-                          {passed ? (
-                            <>
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Lolos
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="h-3.5 w-3.5" />
-                              Kurang {pg - r.s}
-                            </>
-                          )}
-                        </span>
+                        {pg === 0 ? (
+                          <span className="inline-flex items-center text-xs font-semibold text-blue-700 dark:text-blue-400">
+                            Tanpa PG
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                              passed
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-rose-600 dark:text-rose-400'
+                            }`}
+                          >
+                            {passed ? (
+                              <>
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Lolos
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="h-3.5 w-3.5" />
+                                Kurang {pg - r.s}
+                              </>
+                            )}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
