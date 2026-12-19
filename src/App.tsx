@@ -85,10 +85,24 @@ function loadSafeConfig(): CatConfig {
         ? raw.skbInstansi.trim()
         : DEFAULT_CONFIG.skbInstansi,
     api: typeof raw.api === 'string' ? raw.api : DEFAULT_CONFIG.api,
-    key: typeof raw.key === 'string' ? raw.key : DEFAULT_CONFIG.key,
-    docs: Array.isArray(raw.docs)
-      ? raw.docs.filter((d): d is { label: string; url: string } => Boolean(d && typeof d === 'object' && typeof d.url === 'string')).map((d) => ({ label: typeof d.label === 'string' ? d.label : 'Doc', url: d.url }))
-      : [],
+    key:
+      typeof raw.key === 'string' && raw.key.trim()
+        ? raw.key.trim()
+        : DEFAULT_CONFIG.key,
+    docs: (() => {
+      const savedDocs = Array.isArray(raw.docs)
+        ? raw.docs
+            .filter(
+              (d): d is { label: string; url: string } =>
+                Boolean(d && typeof d === 'object' && typeof d.url === 'string' && d.url.trim()),
+            )
+            .map((d) => ({
+              label: typeof d.label === 'string' ? d.label : 'Doc',
+              url: d.url,
+            }))
+        : [];
+      return savedDocs.length > 0 ? savedDocs : [...DEFAULT_CONFIG.docs];
+    })(),
     paste: typeof raw.paste === 'string' ? raw.paste : DEFAULT_CONFIG.paste,
   };
 }

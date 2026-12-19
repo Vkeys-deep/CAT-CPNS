@@ -9,6 +9,24 @@ import {
 export const DEFAULT_API =
   'https://script.google.com/macros/s/AKfycbyigUxJBBHx9BiDpgD4F9NgWxs8-Lr8sd4b5jkVkjIx77d4lC-FQ6qi2Jp6iGu7XwJY/exec';
 
+// Ubah ke false jika ingin mengosongkan default key & link Google Doc langsung dari kode.
+export const USE_DEFAULT_SOURCES = true;
+
+export const DEFAULT_KEY = USE_DEFAULT_SOURCES ? 'alfian1r' : '';
+
+export const DEFAULT_DOCS: { label: string; url: string }[] = USE_DEFAULT_SOURCES
+  ? [
+      {
+        label: 'Bank Soal 1',
+        url: 'https://docs.google.com/document/d/1Ae9ppIPlpO-6XnfdInA8zuuIZMJRmy2b99cldBeqd_4/edit?usp=drivesdk',
+      },
+      {
+        label: 'Bank Soal 2',
+        url: 'https://docs.google.com/document/d/1rw-X9t7g2JpHeM_7ZI2xocmZUO5-ChbuJp0e9Fh9sns/edit?usp=drivesdk',
+      },
+    ]
+  : [];
+
 export const VIDEO_URL = '';
 
 export const DEFAULT_TARGETS: Record<ExamMode, number> = {
@@ -30,8 +48,8 @@ export const DEFAULT_CONFIG: CatConfig = {
   targets: { ...DEFAULT_TARGETS },
   skbInstansi: 'ALL',
   api: '',
-  key: '',
-  docs: [],
+  key: DEFAULT_KEY,
+  docs: DEFAULT_DOCS,
   paste: '',
 };
 
