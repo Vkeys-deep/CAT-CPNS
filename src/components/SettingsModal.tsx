@@ -120,27 +120,9 @@ export function SettingsModal({
             >
               Koneksi &amp; Bank Soal
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              Total aktif: <strong className="text-[#0F1E36] dark:text-slate-200">{bankCount} soal</strong>
-              {' · '}TWK {countsByCategory.TWK}
-              {' · '}TIU {countsByCategory.TIU}
-              {' · '}TKP {countsByCategory.TKP}
-              {' · '}SKB {countsByCategory.SKB}
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Kelola tautan Google Doc, Apps Script, dan tema tampilan
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenBankList();
-              }}
-              className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D63ED] hover:underline dark:text-blue-400 cursor-pointer"
-            >
-              <ListChecks className="h-3.5 w-3.5" />
-              <span>
-                Lihat Daftar Soal Bernomor ({bankCount})
-                {skippedCount > 0 ? ` · ${skippedCount} terlewat` : ''}
-              </span>
-            </button>
           </div>
           <button
             type="button"
@@ -380,6 +362,62 @@ export function SettingsModal({
                 {syncMsg}
               </p>
             )}
+
+            {/* Preview Soal per Kategori */}
+            <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Preview Soal Terbaca ·{' '}
+                  <strong className="tabular-nums text-[#0F1E36] dark:text-white">
+                    {bankCount} soal
+                  </strong>
+                  {skippedCount > 0 && (
+                    <span className="ml-1.5 font-medium text-amber-700 dark:text-amber-300">
+                      ({skippedCount} terlewat)
+                    </span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenBankList();
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D63ED] hover:underline dark:text-blue-400 cursor-pointer"
+                >
+                  <ListChecks className="h-3.5 w-3.5" />
+                  <span>Lihat Daftar</span>
+                </button>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-4 gap-2">
+                {(
+                  [
+                    ['TWK', 'text-rose-700 bg-rose-50/80 border-rose-200/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-900/60'],
+                    ['TIU', 'text-blue-700 bg-blue-50/80 border-blue-200/70 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900/60'],
+                    ['TKP', 'text-emerald-700 bg-emerald-50/80 border-emerald-200/70 dark:text-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-900/60'],
+                    ['SKB', 'text-indigo-700 bg-indigo-50/80 border-indigo-200/70 dark:text-indigo-300 dark:bg-indigo-950/40 dark:border-indigo-900/60'],
+                  ] as const
+                ).map(([cat, cls]) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenBankList();
+                    }}
+                    className={`rounded-lg border px-2 py-2 text-center transition-opacity hover:opacity-85 cursor-pointer ${cls}`}
+                  >
+                    <span className="block text-[10px] font-bold tracking-wide uppercase">
+                      {cat}
+                    </span>
+                    <span className="mt-0.5 block font-display text-base font-bold tabular-nums">
+                      {countsByCategory[cat]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Direct Paste */}

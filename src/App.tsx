@@ -502,24 +502,8 @@ export default function App() {
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           {/* Compact Hero Title */}
           <div className="text-center">
-            <p className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
-              Bank soal aktif: <strong className="text-[#0F1E36] dark:text-slate-200">{bank.length} soal</strong>
-              {' · '}TWK {countsByCategory.TWK}
-              {' · '}TIU {countsByCategory.TIU}
-              {' · '}TKP {countsByCategory.TKP}
-              {' · '}SKB {countsByCategory.SKB}
-              {' · '}
-              <button
-                type="button"
-                onClick={() => setBankListOpen(true)}
-                className="font-semibold text-[#1D63ED] hover:underline dark:text-blue-400 cursor-pointer"
-              >
-                Lihat Daftar
-              </button>
-            </p>
-
             <h1
-              className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#0F1E36] sm:text-4xl dark:text-white"
+              className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E36] sm:text-4xl dark:text-white"
               style={{ textWrap: 'balance' }}
             >
               Simulasi <span className="text-[#1D63ED] dark:text-blue-400">CAT CPNS</span>
@@ -536,8 +520,31 @@ export default function App() {
               cfg={cfg}
               bank={bank}
               onOpenSettings={() => setSettingsOpen(true)}
-              onOpenBankList={() => setBankListOpen(true)}
             />
+          </div>
+
+          {/* Bank Soal Aktif Strip (Blok Abu di Bawah Kartu Ringkasan) */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-100/90 px-4 py-2.5 text-xs text-slate-600 tabular-nums dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
+            <span>
+              Bank soal aktif:{' '}
+              <strong className="text-[#0F1E36] dark:text-white">{bank.length} soal</strong>
+              {' · '}TWK {countsByCategory.TWK}
+              {' · '}TIU {countsByCategory.TIU}
+              {' · '}TKP {countsByCategory.TKP}
+              {' · '}SKB {countsByCategory.SKB}
+              {skippedBlocks.length > 0 && (
+                <span className="ml-1.5 font-medium text-amber-700 dark:text-amber-300">
+                  · {skippedBlocks.length} terlewat
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setBankListOpen(true)}
+              className="font-semibold text-[#1D63ED] hover:underline whitespace-nowrap shrink-0 dark:text-blue-400 cursor-pointer"
+            >
+              Lihat Daftar
+            </button>
           </div>
 
           {/* 2. TOMBOL MULAI (LANGSUNG DI BAWAH KARTU RINGKASAN) */}

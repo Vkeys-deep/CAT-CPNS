@@ -10,7 +10,6 @@ interface SimulationCardProps {
   cfg: CatConfig;
   bank: Question[];
   onOpenSettings: () => void;
-  onOpenBankList: () => void;
 }
 
 const CAT_STYLES: Record<
@@ -43,12 +42,7 @@ const CAT_STYLES: Record<
   },
 };
 
-export function SimulationCard({
-  cfg,
-  bank,
-  onOpenSettings,
-  onOpenBankList,
-}: SimulationCardProps) {
+export function SimulationCard({ cfg, bank, onOpenSettings }: SimulationCardProps) {
   const activeCats = getCategoriesForMode(cfg.mode);
 
   const countInBank = (c: Category) =>
@@ -163,22 +157,11 @@ export function SimulationCard({
                   </div>
                 </div>
                 <div className="text-right text-xs font-semibold tabular-nums text-slate-600 whitespace-nowrap dark:text-slate-300">
-                  <span>{target} target</span>
+                  <span>{target} soal</span>
                   <span className="text-slate-400 dark:text-slate-500"> · PG {pg}</span>
-                  <span
-                    className={
-                      available < target
-                        ? 'text-amber-700 dark:text-amber-300'
-                        : 'text-emerald-700 dark:text-emerald-400'
-                    }
-                  >
+                  <span className="hidden text-slate-400 sm:inline dark:text-slate-500">
                     {' '}
-                    · {available} di bank
-                    {available > target
-                      ? ` (+${available - target} cadangan)`
-                      : available < target
-                        ? ` (−${target - available})`
-                        : ''}
+                    · {available} siap
                   </span>
                 </div>
               </div>
@@ -201,7 +184,7 @@ export function SimulationCard({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
             {actualPlayableQuestions === 0 ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-rose-600 dark:text-rose-400">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -210,26 +193,14 @@ export function SimulationCard({
             ) : bankShortage ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
                 <Layers className="h-3.5 w-3.5 shrink-0" />
-                Dipakai {actualPlayableQuestions}/{targetTotalQuestions} (
-                {activeCats
-                  .map((c) => `${c} ${Math.min(cfg.n[c] || 0, countInBank(c))}`)
-                  .join(' + ')}
-                )
+                Tersedia {actualPlayableQuestions}/{targetTotalQuestions} soal
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                {actualPlayableQuestions} soal siap dipakai
+                {actualPlayableQuestions} soal siap
               </span>
             )}
-
-            <button
-              type="button"
-              onClick={onOpenBankList}
-              className="font-semibold text-slate-600 hover:text-[#1D63ED] hover:underline whitespace-nowrap shrink-0 dark:text-slate-300 dark:hover:text-blue-400 cursor-pointer"
-            >
-              Cek Daftar
-            </button>
 
             {bankShortage && (
               <button
